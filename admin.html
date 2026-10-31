@@ -44,6 +44,7 @@ main{padding:20px 0 60px}
 .list .it small{color:var(--muted);font-size:12px}
 .st{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border:1px solid var(--line);margin-left:4px}
 .st.new{background:#FFF0F0;color:var(--red);border-color:#F6D4D5}.st.live{background:#E9F7EF;color:var(--green);border-color:#BFE6CF}.st.draft{background:#F3F3EE}.st.paused{background:#F3F3EE;color:var(--muted)}.st.rejected,.st.done{color:var(--muted)}
+.st.ld-new{background:#FFF0F0;color:var(--red);border-color:#F6D4D5}.st.ld-sent{background:var(--accs);border-color:var(--accl)}.st.ld-met{background:#EEF3FB;color:#2F5C9E;border-color:#CFDDF2}.st.ld-won{background:#E9F7EF;color:var(--green);border-color:#BFE6CF}.st.ld-lost{color:var(--muted)}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .pills button{border:1px solid var(--line);background:#fff;padding:5px 10px;font-size:13px;cursor:pointer}
 .pills button.on{background:var(--acc);border-color:var(--accd);font-weight:700}
@@ -94,7 +95,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=id=>document.getElementById(id);
 const HALLN=((window.OW_HALLS||{}).items||[]).map(h=>h.name);
 const VENN=[...new Set(((window.OW_VENDORS||{}).rows||[]).map(r=>r.v))];
-const ST={tab:"inq",inqF:"new",sel:null,perkSel:null,edit:null,inq:[],perks:[],clicks:[],reps:[],rpT:{}};
+const ST={tab:"inq",inqF:"new",sel:null,perkSel:null,edit:null,inq:[],perks:[],clicks:[],reps:[],rpT:{},
+  leads:[],vps:[],crs:[],views:[],ldF:"new",ldV:"",ldSel:null,vEdit:null,crEdit:null,month:new Date(Date.now()+9*36e5).toISOString().slice(0,7)};
 const INQ_ST={new:"새 신청",live:"혜택 올림",done:"처리 끝",rejected:"거절"},PK_ST={draft:"초안",live:"올라감",paused:"내림"};
 const isHttp=u=>/^https?:\/\//i.test(String(u||""));   // javascript: 같은 주소는 링크로 만들지 않음
 const fmt=t=>t?new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
@@ -115,7 +117,7 @@ async function reload(){
     SB.from("perk_clicks").select("perk_id,place,at").gte("at",new Date(Date.now()-180*864e5).toISOString()).limit(20000)]);
   if(a.error||b.error){$("main").innerHTML=`<p class="mut">불러오지 못했어요: ${esc((a.error||b.error).message)}</p>`;return}
   ST.inq=a.data||[];ST.perks=b.data||[];ST.clicks=(c.data||[]);
-  await loadReps();draw();
+  await loadLeads();await loadReps();draw();
 }
 // 신고와 신고된 글·댓글 내용 (신고는 처리하면 지워서, 남아 있는 것 = 처리할 것)
 async function loadReps(){
@@ -128,8 +130,8 @@ async function loadReps(){
 }
 function draw(){
   const nNew=ST.inq.filter(x=>x.status==="new").length;
-  $("main").innerHTML=`<div class="tabs"><button class="${ST.tab==="inq"?"on":""}" data-tab="inq">제휴 신청${nNew?`<span class="badge">${nNew}</span>`:""}</button><button class="${ST.tab==="perk"?"on":""}" data-tab="perk">혜택 관리 <span class="mut" style="font-size:12px">${ST.perks.filter(p=>p.status==="live").length}개 올라감</span></button><button class="${ST.tab==="ck"?"on":""}" data-tab="ck">클릭 수</button><button class="${ST.tab==="rep"?"on":""}" data-tab="rep">게시판 신고${repGroups().length?`<span class="badge">${repGroups().length}</span>`:""}</button></div><div id="body"></div>`;
-  ({inq:drawInq,perk:drawPerk,ck:drawClicks,rep:drawReps})[ST.tab]();
+  $("main").innerHTML=`<div class="tabs"><button class="${ST.tab==="inq"?"on":""}" data-tab="inq">제휴 신청${nNew?`<span class="badge">${nNew}</span>`:""}</button><button class="${ST.tab==="perk"?"on":""}" data-tab="perk">혜택 관리 <span class="mut" style="font-size:12px">${ST.perks.filter(p=>p.status==="live").length}개 올라감</span></button><button class="${ST.tab==="ck"?"on":""}" data-tab="ck">클릭 수</button><button class="${ST.tab==="rep"?"on":""}" data-tab="rep">게시판 신고${repGroups().length?`<span class="badge">${repGroups().length}</span>`:""}</button><button class="${ST.tab==="lead"?"on":""}" data-tab="lead">상담 신청${ST.leads.filter(x=>x.status==="new").length?`<span class="badge">${ST.leads.filter(x=>x.status==="new").length}</span>`:""}</button><button class="${ST.tab==="vp"?"on":""}" data-tab="vp">업체 페이지</button><button class="${ST.tab==="cr"?"on":""}" data-tab="cr">크리에이터·정산</button></div><div id="body"></div>`;
+  ({inq:drawInq,perk:drawPerk,ck:drawClicks,rep:drawReps,lead:drawLead,vp:drawVP,cr:drawCr})[ST.tab]();
 }
 // ---------- 게시판 신고 ----------
 function repGroups(){
@@ -227,10 +229,149 @@ function drawClicks(){
   <table class="ck"><tr><th>혜택</th><th class="n">7일</th><th class="n">30일</th><th class="n">전체</th><th>어디서</th><th></th></tr>
   ${rows.map(r=>`<tr><td><b>${esc(r.p.offer)}</b><br><span class="mut" style="font-size:12px">${esc(r.p.name)} · <span class="st ${r.p.status}">${PK_ST[r.p.status]}</span></span></td><td class="n">${r.w}</td><td class="n">${r.m}</td><td class="n"><b>${r.all}</b></td><td style="font-size:12px">${r.by.map(([k,n])=>`${PL[k]||k} ${n}`).join(" · ")||"–"}</td><td><button class="btn" data-report="${r.p.id}" style="padding:4px 8px;font-size:12px">보고서 복사</button></td></tr>`).join("")||'<tr><td colspan="6" class="mut">아직 혜택이 없어요.</td></tr>'}</table><div class="msg" id="cmsg"></div>`;
 }
+// ---------- 상담 신청 · 업체 페이지 · 크리에이터 (supabase/leads.sql) ----------
+// 크리에이터 링크 v.html?s=업체&c=크리에이터 → 상담 신청(leads.src 에 c 가 남음) → 여기서 업체에 전달·계약 기록 → 월별 정산
+const SITE="https://ourwedding.kr/";
+const LD_ST={new:"새 신청",sent:"업체에 전달",met:"상담함",won:"계약",lost:"안 됨"};
+const won=n=>(+n||0).toLocaleString("ko-KR")+"원";
+async function loadLeads(){
+  const [l,v,c,w]=await Promise.all([
+    SB.from("leads").select("*").order("created_at",{ascending:false}).limit(5000),
+    SB.from("vendor_pages").select("*").order("sort",{ascending:false}).order("created_at",{ascending:false}),
+    SB.from("creators").select("*").order("created_at",{ascending:true}),
+    SB.from("vendor_views").select("vendor_slug,src,at").gte("at",new Date(Date.now()-400*864e5).toISOString()).limit(50000)]);
+  ST.leads=l.data||[];ST.vps=v.data||[];ST.crs=c.data||[];ST.views=w.data||[];
+  ST.leadErr=(l.error||v.error)?(l.error||v.error).message:"";
+}
+const vName=s=>(ST.vps.find(v=>v.slug===s)||{}).name||s;
+const crName=c=>c==="direct"?"직접(결영이네·사이트)":((ST.crs.find(x=>x.code===c)||{}).name||c+" (등록 안 됨)");
+function drawLead(){
+  if(ST.leadErr){$("body").innerHTML=`<div class="help">상담 신청 표가 아직 없어요. Supabase SQL 편집기에서 <b>supabase/leads.sql</b>을 실행해 주세요.<br><span class="mut">${esc(ST.leadErr)}</span></div>`;return}
+  const xs=ST.leads.filter(x=>(ST.ldF==="all"||x.status===ST.ldF)&&(!ST.ldV||x.vendor_slug===ST.ldV));
+  const sel=ST.leads.find(x=>x.id===ST.ldSel);
+  $("body").innerHTML=`<div class="help">업체 페이지에서 들어온 상담 신청이에요. 신청을 누르고 <b>[업체에 보낼 글 복사]</b>로 업체 카톡에 넘기면 '업체에 전달'로 바뀌어요. 계약이 되면 <b>계약</b>으로 바꾸고 금액을 적어 두세요. 정산은 <b>크리에이터·정산</b> 탭에서 봐요.</div>
+  <div class="pills">${[...Object.entries(LD_ST),["all","전체"]].map(([k,l])=>`<button class="${ST.ldF===k?"on":""}" data-ldf="${k}">${l} <span class="mut">${(k==="all"?ST.leads:ST.leads.filter(x=>x.status===k)).filter(x=>!ST.ldV||x.vendor_slug===ST.ldV).length}</span></button>`).join("")}
+    <select data-ldv="1" style="border:1px solid var(--line);padding:6px 8px;font-size:14px"><option value="">모든 업체</option>${ST.vps.map(v=>`<option value="${esc(v.slug)}" ${ST.ldV===v.slug?"selected":""}>${esc(v.name)}</option>`).join("")}</select></div>
+  <div class="lay"><div class="list">${xs.map(x=>`<button class="it ${x.id===ST.ldSel?"on":""}" data-ld="${x.id}"><b>${esc(x.name)} <span class="st ld-${x.status}">${LD_ST[x.status]}</span></b>${esc(vName(x.vendor_slug))} · ${esc(crName(x.src))}<br><small>${fmt(x.created_at)}${x.wedding_when?" · 예식 "+esc(x.wedding_when):""}</small></button>`).join("")||'<p class="mut">신청이 없어요.</p>'}</div>
+  <div>${sel?leadPanel(sel):'<div class="panel mut">왼쪽에서 신청을 고르세요.</div>'}</div></div>`;
+}
+function leadPanel(x){
+  const kv=[["업체",vName(x.vendor_slug)],["소개한 곳",crName(x.src)],["이름",x.name],["번호",`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`],["예식 예정",x.wedding_when],["궁금한 것",x.msg],["신청",fmt(x.created_at)]].filter(r=>r[1]);
+  return `<div class="panel"><h3>${esc(x.name)} <span class="st ld-${x.status}">${LD_ST[x.status]}</span></h3>
+    <dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${k==="번호"?v:esc(v)}</dd>`).join("")}</dl>
+    <div class="acts" style="margin-top:12px"><button class="btn y" data-ldcopy="${x.id}">업체에 보낼 글 복사</button></div>
+    <div class="g2"><div><label class="l">상태</label><select id="ldst">${Object.entries(LD_ST).map(([k,l])=>`<option value="${k}" ${x.status===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      <div><label class="l">계약 금액(원) <span class="mut">계약일 때</span></label><input type="number" id="ldamt" min="0" step="10000" value="${x.amount??""}"></div></div>
+    <label class="l">운영 메모 <span class="mut">나만 보여요 · 계약 인증 사진 받은 날 등</span></label><textarea id="ldmemo">${esc(x.memo||"")}</textarea>
+    <div class="acts"><button class="btn y" data-ldsave="${x.id}">저장</button><button class="btn r" data-lddel="${x.id}">지우기</button></div><div class="msg" id="lmsg"></div></div>`;
+}
+// ----- 업체 페이지 -----
+const vBlank=()=>({slug:"",status:"draft",cat:"스드메",name:"",region:"",tagline:"",intro:"",points:[],img:"",gallery:[],insta:"",url:"",offer:"",sort:0,_new:true});
+function drawVP(){
+  if(ST.leadErr){drawLead();return}
+  const e=ST.vEdit;
+  $("body").innerHTML=`<div class="help">업체마다 소개 페이지를 만들고, 크리에이터별 링크를 뽑아 줘요. <b>올라감</b>이어야 방문자가 보고 상담을 신청할 수 있어요. 초안은 운영자 로그인 상태에서만 미리 볼 수 있어요.</div>
+  <div class="lay"><div><div class="acts" style="margin:0 0 10px"><button class="btn y" data-vnew="1">+ 새 업체 페이지</button></div>
+    <div class="list">${ST.vps.map(v=>{const n=ST.leads.filter(l=>l.vendor_slug===v.slug).length,w=ST.views.filter(x=>x.vendor_slug===v.slug).length;return `<button class="it ${e&&e.slug===v.slug&&!e._new?"on":""}" data-vp="${esc(v.slug)}"><b>${esc(v.name)} <span class="st ${v.status}">${PK_ST[v.status]}</span></b>${esc(v.cat)} · ${esc(v.slug)}<br><small>본 횟수 ${w} · 상담 ${n}</small></button>`}).join("")||'<p class="mut">아직 업체 페이지가 없어요.</p>'}</div></div>
+    <div>${e?vEditor(e):'<div class="panel mut">왼쪽에서 업체를 고르거나 새로 만드세요.</div>'}</div></div>`;
+}
+function vEditor(e){
+  const f=(k,l,ph,max,type)=>`<label class="l">${l}</label><input type="${type||"text"}" data-vf="${k}" maxlength="${max||80}" value="${esc(e[k]??"")}" placeholder="${esc(ph||"")}">`;
+  const links=e._new?"":`<h3 style="font-size:14px;margin:18px 0 6px">링크</h3><table class="ck"><tr><th>누구</th><th>주소</th><th></th></tr>${[{code:"direct",name:"직접(결영이네·사이트)"},...ST.crs].map(c=>{const u=SITE+"v.html?s="+e.slug+(c.code==="direct"?"":"&c="+c.code);return `<tr><td>${esc(c.name)}</td><td style="font-size:12px;word-break:break-all">${esc(u)}</td><td><button class="btn" data-copy="${esc(u)}" style="padding:4px 8px;font-size:12px">복사</button></td></tr>`}).join("")}</table>
+    <p style="font-size:13px;margin:8px 0 0"><a href="v.html?s=${esc(e.slug)}" target="_blank" rel="noopener">페이지 열어 보기 ›</a></p>`;
+  return `<div class="panel"><h3>${e._new?"새 업체 페이지":esc(e.name)} ${e._new?"":`<span class="st ${e.status}">${PK_ST[e.status]}</span>`}</h3>
+    <div class="g2"><div><label class="l">주소 코드 <span class="mut">영어 소문자·숫자, 예: arsen</span></label><input type="text" data-vf="slug" maxlength="40" value="${esc(e.slug)}" ${e._new?"":"readonly style=\"background:#FAFAFA\""}></div>
+      <div><label class="l">분야</label><select data-vf="cat">${PERKS.CATS.map(c=>`<option ${e.cat===c?"selected":""}>${c}</option>`).join("")}</select></div></div>
+    <div class="g2"><div>${f("name","업체 이름","",60)}</div><div>${f("region","지역","예: 서울 강남 신사동",40)}</div></div>
+    ${f("tagline","한 줄 소개 · 80자","예: 자연광 3개 층, 하루 세 팀만 촬영해요",80)}
+    ${f("offer","상담 신청 혜택 · 선택 · 60자","예: 원본 전체 무료",60)}
+    <label class="l">이런 곳이에요 <span class="mut">한 줄에 하나</span></label><textarea data-vf="points" placeholder="예: 의상 대여 포함&#10;루프탑·야간 촬영 가능">${esc((e.points||[]).join("\n"))}</textarea>
+    <label class="l">소개 <span class="mut">줄바꿈 그대로 보여요</span></label><textarea data-vf="intro" maxlength="3000" style="min-height:120px">${esc(e.intro||"")}</textarea>
+    ${f("img","대표 사진 주소","https://",300,"url")}
+    <label class="l">사진 주소들 <span class="mut">한 줄에 하나, 업체가 준 사진만</span></label><textarea data-vf="gallery" placeholder="https://">${esc((e.gallery||[]).join("\n"))}</textarea>
+    <div class="g3"><div>${f("insta","인스타 아이디","예: arsen__studio",30)}</div><div>${f("url","홈페이지","https://",300,"url")}</div><div><label class="l">순서 <span class="mut">클수록 위</span></label><input type="number" data-vf="sort" value="${e.sort||0}"></div></div>
+    <div class="acts"><button class="btn y" data-vsave="live">올리기</button><button class="btn" data-vsave="draft">초안으로 저장</button>${!e._new&&e.status==="live"?'<button class="btn" data-vsave="paused">내리기</button>':""}<button class="btn" data-vcancel="1">닫기</button></div><div class="msg" id="vmsg"></div>
+    ${links}</div>`;
+}
+async function saveVP(status){
+  const m=$("vmsg");m.className="msg";m.textContent="";
+  const g=k=>{const el=document.querySelector(`[data-vf="${k}"]`);return el?el.value.trim():""};
+  const lines=k=>g(k).split("\n").map(s=>s.trim()).filter(Boolean);
+  const row={slug:g("slug").toLowerCase(),status,cat:g("cat"),name:g("name"),region:g("region")||null,tagline:g("tagline")||null,offer:g("offer")||null,intro:g("intro")||null,
+    points:lines("points").slice(0,12),img:g("img")||null,gallery:lines("gallery").slice(0,24),insta:g("insta").replace(/^@/,"")||null,url:g("url")||null,sort:+g("sort")||0,updated_at:new Date().toISOString()};
+  if(!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(row.slug)){m.className="msg no";m.textContent="주소 코드는 영어 소문자·숫자·-·_ 로 2~40자예요.";return}
+  if(!row.name){m.className="msg no";m.textContent="업체 이름을 적어 주세요.";return}
+  for(const u of [row.img,row.url,...row.gallery])if(u&&!isHttp(u)){m.className="msg no";m.textContent="사진·홈페이지 주소는 https:// 로 시작해야 해요.";return}
+  const r=ST.vEdit._new?await SB.from("vendor_pages").insert(row).select().single():await SB.from("vendor_pages").update(row).eq("slug",row.slug).select().single();
+  if(r.error){m.className="msg no";m.textContent="저장하지 못했어요: "+(r.error.code==="23505"?"같은 주소 코드가 이미 있어요.":r.error.message);return}
+  ST.vEdit={...r.data};await loadLeads();drawVP();
+  const mm=$("vmsg");if(mm){mm.className="msg ok";mm.textContent=status==="live"?"올렸어요. 링크로 바로 볼 수 있어요.":status==="paused"?"내렸어요. 방문자에게 안 보여요.":"초안으로 저장했어요."}
+}
+// ----- 크리에이터 · 월별 정산 -----
+function drawCr(){
+  if(ST.leadErr){drawLead();return}
+  const e=ST.crEdit,mo=ST.month,inMo=t=>new Date(new Date(t).getTime()+9*36e5).toISOString().slice(0,7)===mo;
+  const L=ST.leads.filter(x=>inMo(x.created_at)),W=ST.views.filter(x=>inMo(x.at));
+  const keys=[...new Set([...L.map(x=>x.vendor_slug+"|"+x.src),...W.map(x=>x.vendor_slug+"|"+x.src)])].sort();
+  const row=k=>{const [s,c]=k.split("|"),ls=L.filter(x=>x.vendor_slug===s&&x.src===c);return {s,c,w:W.filter(x=>x.vendor_slug===s&&x.src===c).length,n:ls.length,met:ls.filter(x=>["met","won"].includes(x.status)).length,won:ls.filter(x=>x.status==="won").length,amt:ls.filter(x=>x.status==="won").reduce((a,x)=>a+(x.amount||0),0)}};
+  const R=keys.map(row);
+  const months=[...new Set([mo,...ST.leads.map(x=>new Date(new Date(x.created_at).getTime()+9*36e5).toISOString().slice(0,7))])].sort().reverse();
+  $("body").innerHTML=`<div class="help">월별로 <b>업체 × 소개한 곳</b> 숫자를 모아요. 상담 신청은 사이트에 남은 기록이라 업체가 알려 주지 않아도 정확해요. 계약은 상담 신청에서 '계약'으로 바꾼 것만 세요. 크리에이터 몫(%)은 성과금 중 나눠 줄 비율이에요.</div>
+  <div class="pills"><select data-month="1" style="border:1px solid var(--line);padding:6px 8px;font-size:14px">${months.map(m=>`<option ${m===mo?"selected":""}>${m}</option>`).join("")}</select></div>
+  <table class="ck"><tr><th>업체</th><th>소개한 곳</th><th class="n">페이지 봄</th><th class="n">상담 신청</th><th class="n">상담함</th><th class="n">계약</th><th class="n">계약 금액</th></tr>
+  ${R.map(r=>`<tr><td>${esc(vName(r.s))}</td><td>${esc(crName(r.c))}</td><td class="n">${r.w}</td><td class="n"><b>${r.n}</b></td><td class="n">${r.met}</td><td class="n">${r.won}</td><td class="n">${r.amt?won(r.amt):"–"}</td></tr>`).join("")||'<tr><td colspan="7" class="mut">이 달에는 기록이 없어요.</td></tr>'}</table>
+  <div class="acts" style="margin:10px 0 24px">${[...new Set(R.map(r=>r.s))].map(s=>`<button class="btn" data-vreport="${esc(s)}" style="font-size:13px">${esc(vName(s))} 보고서 복사</button>`).join("")}${[...new Set(R.map(r=>r.c))].filter(c=>c!=="direct").map(c=>`<button class="btn" data-creport="${esc(c)}" style="font-size:13px">${esc(crName(c))} 정산 복사</button>`).join("")}</div>
+  <div class="lay"><div><div class="acts" style="margin:0 0 10px"><button class="btn y" data-crnew="1">+ 크리에이터 추가</button></div>
+    <div class="list">${ST.crs.map(c=>`<button class="it ${e&&e.code===c.code&&!e._new?"on":""}" data-cr="${esc(c.code)}"><b>${esc(c.name)}</b>${esc(c.code)} · 몫 ${c.share}%${c.insta?" · @"+esc(c.insta):""}<br><small>상담 전체 ${ST.leads.filter(x=>x.src===c.code).length}건</small></button>`).join("")||'<p class="mut">아직 크리에이터가 없어요. 링크의 c= 값이 크리에이터 코드예요.</p>'}</div></div>
+    <div>${e?`<div class="panel"><h3>${e._new?"새 크리에이터":esc(e.name)}</h3>
+      <div class="g2"><div><label class="l">코드 <span class="mut">링크 c= 값, 영어 소문자</span></label><input type="text" data-cf="code" maxlength="30" value="${esc(e.code)}" ${e._new?"":"readonly style=\"background:#FAFAFA\""}></div><div><label class="l">이름</label><input type="text" data-cf="name" maxlength="50" value="${esc(e.name)}"></div></div>
+      <div class="g2"><div><label class="l">인스타</label><input type="text" data-cf="insta" maxlength="40" value="${esc(e.insta||"")}"></div><div><label class="l">몫(%)</label><input type="number" data-cf="share" min="0" max="100" value="${e.share??50}"></div></div>
+      <label class="l">메모 <span class="mut">정산 계좌 등은 여기 말고 따로 보관</span></label><textarea data-cf="memo">${esc(e.memo||"")}</textarea>
+      <div class="acts"><button class="btn y" data-crsave="1">저장</button><button class="btn" data-crcancel="1">닫기</button></div><div class="msg" id="cmsg2"></div></div>`:'<div class="panel mut">크리에이터를 고르거나 추가하세요.</div>'}</div></div>`;
+}
+async function saveCr(){
+  const m=$("cmsg2"),g=k=>(document.querySelector(`[data-cf="${k}"]`)||{}).value?.trim()||"";
+  const row={code:g("code").toLowerCase(),name:g("name"),insta:g("insta").replace(/^@/,"")||null,share:Math.min(100,Math.max(0,+g("share")||0)),memo:g("memo")||null};
+  if(!/^[a-z0-9][a-z0-9_-]{1,29}$/.test(row.code)||row.code==="direct"){m.className="msg no";m.textContent="코드는 영어 소문자·숫자 2~30자예요. direct는 쓸 수 없어요.";return}
+  if(!row.name){m.className="msg no";m.textContent="이름을 적어 주세요.";return}
+  const r=ST.crEdit._new?await SB.from("creators").insert(row).select().single():await SB.from("creators").update(row).eq("code",row.code).select().single();
+  if(r.error){m.className="msg no";m.textContent="저장하지 못했어요: "+(r.error.code==="23505"?"같은 코드가 이미 있어요.":r.error.message);return}
+  ST.crEdit={...r.data};await loadLeads();drawCr();const mm=$("cmsg2");if(mm){mm.className="msg ok";mm.textContent="저장했어요."}
+}
+async function copyText(txt,msgId){try{await navigator.clipboard.writeText(txt);const m=$(msgId);if(m){m.className="msg ok";m.textContent="복사했어요. 카톡이나 메일에 붙여넣으세요."}}catch(x){prompt("아래 글을 복사하세요",txt)}}
+
 // ---------- 이벤트 ----------
 document.addEventListener("click",async ev=>{
   const t=ev.target.closest("button,a");if(!t)return;const d=t.dataset;
   if(d.tab){ST.tab=d.tab;draw();return}
+  if(d.ldf){ST.ldF=d.ldf;drawLead();return}
+  if(d.ld){ST.ldSel=+d.ld;drawLead();return}
+  if(d.ldcopy){const x=ST.leads.find(i=>i.id===+d.ldcopy);
+    const txt=`[OUR WEDDING 상담 신청]\n${vName(x.vendor_slug)} 앞\n이름: ${x.name}\n번호: ${x.phone}\n예식 예정: ${x.wedding_when||"안 적음"}\n궁금한 것: ${x.msg||"없음"}\n신청: ${fmt(x.created_at)}\n(신청자가 연락처 제공에 동의했어요. 상담 후 결과를 알려 주세요.)`;
+    await copyText(txt,"lmsg");if(x.status==="new"){await SB.from("leads").update({status:"sent"}).eq("id",x.id);await loadLeads();drawLead();const m=$("lmsg");if(m){m.className="msg ok";m.textContent="복사했어요. 상태를 '업체에 전달'로 바꿨어요."}}return}
+  if(d.ldsave){const amt=$("ldamt").value;const up={status:$("ldst").value,amount:amt===""?null:Math.max(0,Math.round(+amt)),memo:$("ldmemo").value||null};
+    const r=await SB.from("leads").update(up).eq("id",+d.ldsave);if(r.error){$("lmsg").className="msg no";$("lmsg").textContent=r.error.message;return}
+    await loadLeads();drawLead();const m=$("lmsg");if(m){m.className="msg ok";m.textContent="저장했어요."}return}
+  if(d.lddel){if(!confirm("이 상담 신청을 지울까요? 정산 숫자에서도 빠지고 되돌릴 수 없어요."))return;const r=await SB.from("leads").delete().eq("id",+d.lddel);if(r.error){$("lmsg").textContent=r.error.message;return}ST.ldSel=null;await loadLeads();drawLead();return}
+  if(d.vnew){ST.vEdit=vBlank();drawVP();return}
+  if(d.vp){ST.vEdit={...ST.vps.find(v=>v.slug===d.vp)};drawVP();return}
+  if(d.vcancel){ST.vEdit=null;drawVP();return}
+  if(d.vsave){await saveVP(d.vsave);return}
+  if(d.copy){await copyText(d.copy,"vmsg");return}
+  if(d.crnew){ST.crEdit={code:"",name:"",insta:"",share:50,memo:"",_new:true};drawCr();return}
+  if(d.cr){ST.crEdit={...ST.crs.find(c=>c.code===d.cr)};drawCr();return}
+  if(d.crcancel){ST.crEdit=null;drawCr();return}
+  if(d.crsave){await saveCr();return}
+  if(d.vreport||d.creport){const mo=ST.month,inMo=x=>new Date(new Date(x).getTime()+9*36e5).toISOString().slice(0,7)===mo;
+    const L=ST.leads.filter(x=>inMo(x.created_at)&&(d.vreport?x.vendor_slug===d.vreport:x.src===d.creport));
+    let txt;
+    if(d.vreport){const w=ST.views.filter(x=>inMo(x.at)&&x.vendor_slug===d.vreport).length;
+      txt=`[OUR WEDDING ${mo} 성과]\n${vName(d.vreport)}\n업체 페이지 본 횟수 ${w}번\n상담 신청 ${L.length}건${L.length?"\n"+L.map(x=>`· ${fmt(x.created_at)} ${x.name.slice(0,1)}OO님 — ${LD_ST[x.status]}`).join("\n"):""}\n\n계약된 건이 있으면 알려 주세요. 다음 달 콘텐츠 방향에 반영할게요.`}
+    else{const c=ST.crs.find(x=>x.code===d.creport)||{share:0,name:d.creport};
+      const by=[...new Set(L.map(x=>x.vendor_slug))].map(s=>{const ls=L.filter(x=>x.vendor_slug===s);return `· ${vName(s)}: 상담 ${ls.length}건, 계약 ${ls.filter(x=>x.status==="won").length}건`});
+      txt=`[OUR WEDDING ${mo} 정산]\n${c.name}님 링크 실적\n${by.join("\n")||"· 없음"}\n합계 상담 ${L.length}건 · 계약 ${L.filter(x=>x.status==="won").length}건\n(몫 ${c.share}%)`}
+    await copyText(txt,"cmsg2");if(!$("cmsg2"))alert("복사했어요.");return}
+  if(t.closest("[data-month]"))return;
   if(d.rphide){await repAct(d.rphide,"hide",d.h);return}
   if(d.rpdel){await repAct(d.rpdel,"del");return}
   if(d.rpok){await repAct(d.rpok,"ok");return}
@@ -252,7 +393,10 @@ document.addEventListener("click",async ev=>{
     try{await navigator.clipboard.writeText(txt);$("cmsg").className="msg ok";$("cmsg").textContent="보고서를 복사했어요. 카톡이나 메일에 붙여넣으세요."}catch(x){prompt("아래 글을 복사하세요",txt)}return}
 });
 document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.f&&ST.edit){ST.edit[t.dataset.f]=t.value;prev()}});
-document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset.f&&ST.edit){ST.edit[t.dataset.f]=t.value||(t.dataset.f==="until"?null:"");prev()}
+document.addEventListener("change",ev=>{const t=ev.target;
+  if(t.dataset.ldv){ST.ldV=t.value;drawLead();return}
+  if(t.dataset.month){ST.month=t.value;drawCr();return}
+  if(t.dataset.f&&ST.edit){ST.edit[t.dataset.f]=t.value||(t.dataset.f==="until"?null:"");prev()}
   if(t.dataset.tagin)addTag(t)});
 document.addEventListener("keydown",ev=>{const t=ev.target;if(t.dataset&&t.dataset.tagin&&ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();addTag(t)}});
 function addTag(t){const k=t.dataset.tagin,v=t.value.trim();if(!v)return;const arr=ST.edit[k]=ST.edit[k]||[];if(!arr.includes(v))arr.push(v);drawPerk();const n=document.querySelector(`[data-tagin="${k}"]`);if(n)n.focus()}
