@@ -135,6 +135,13 @@ main{padding:28px 32px 60px;min-width:0}
 .warn .h{font-size:13px;color:var(--red);font-weight:700}
 
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.btab{display:flex;border-bottom:2px solid var(--line);margin:0 0 16px}
+.btab button{flex:1 1 0;min-width:84px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;padding:12px 6px 10px;font-size:17px;font-weight:700;color:var(--sub);cursor:pointer;text-align:center}
+.btab button small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.btab button.on{background:var(--acc);border-bottom-color:var(--accd);color:var(--ink)}
+.btab button.all{flex:0 0 auto;font-size:15px;padding-left:14px;padding-right:14px}
+#app.mo .btab{overflow-x:auto;scrollbar-width:none;margin-right:-16px}
+#app.mo .btab button{font-size:15px;min-width:76px}
 #app.mo .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}
 .pills button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:var(--rp);padding:6px 13px;font-size:14px;color:var(--sub)}
 .pills button.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:700}
@@ -152,6 +159,8 @@ td small.cat{display:block;font-size:12px;color:var(--muted);font-weight:400}
 tr:last-child td{border-bottom:0}
 tr.big td{background:#fff;font-weight:800;font-size:16px;padding:14px 12px 10px;border-bottom:2px solid var(--acc)}
 tr.grp td{background:#fff;font-weight:700;color:var(--sub);font-size:14px}
+table.bud tr.grp td{background:#FFF5C4;color:var(--ink);font-size:15px;font-weight:800;border-top:1px solid #F1DC6E;border-bottom:1px solid #F1DC6E;padding-top:11px;padding-bottom:11px}
+.mgh.mid{background:#FFF5C4;border:1px solid #F1DC6E;color:var(--ink);margin:18px 0 6px;padding:10px 12px;font-size:15px;font-weight:800}
 tr.plan td{background:var(--accs)}
 td.nm{font-weight:500}
 input.ly{width:96px;text-align:right;border:1px solid var(--accl);background:var(--accs);border-radius:8px;padding:6px 8px;font-weight:700}
@@ -748,7 +757,7 @@ const WED_MIN = "2025-01-01", WED_MAX = "2099-12-31";   // 위 끝은 잘못 친
 // 시작 화면은 날짜 칸을 열어 두고, 설정은 예식일이 비어 있으면 '미정'에 체크된 채로 보여줌
 const wedPick = id => { const tbd = id === "setW" && !P.wed; return `<div class="wedpick"><input type="date" id="${id}" min="${WED_MIN}" max="${WED_MAX}" value="${P.wed}" ${tbd ? "disabled" : ""}><label class="tbd"><input type="checkbox" data-tbd="${id}" ${tbd ? "checked" : ""}> 아직 미정</label></div>`; };
 const dday = () => { const w = wedDate(); return w ? Math.round((w - TODAY) / 864e5) : null; };
-const S = {mode: innerWidth<760?"mo":"pc", view:"home", big:"전체", ef:"전체", gside:"전체", gshow:30, stage:null, st:"완료", pay:"공동 계좌"};
+const S = {mode: innerWidth<760?"mo":"pc", view:"home", big:"결혼식", ef:"전체", gside:"전체", gshow:30, stage:null, st:"완료", pay:"공동 계좌"};
 
 /* ================= 계산 ================= */
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -940,16 +949,17 @@ const setMsg=t=>{const m=document.getElementById("setMsg");if(m)m.innerHTML=t};
 
 /* ================= 화면: 예산 ================= */
 function vBudget(){
-  const bigs=["전체",...bigsOf()];
+  const bigs=[...bigsOf(),"전체"];
+  if(!bigs.includes(S.big))S.big=bigs[0];
   const cs=CATS.filter(c=>S.big==="전체"||c.big===S.big);
   let rows="",mob="";
   const groups=[];cs.forEach(c=>{const k=c.big+"|"+c.mid;let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,big:c.big,mid:c.mid,items:[]});g.items.push(c)});
   let lastBig="";
   groups.forEach(g=>{
     const gb=sum(g.items,c=>MY[c.small]||0),gp=sum(g.items,c=>paid(c.small)),gq=sum(g.items,c=>plan(c.small));
-    if(g.big!==lastBig){lastBig=g.big;const all=CATS.filter(c=>c.big===g.big);rows+=`<tr class="big"><td>${g.big}</td><td class="num mut" style="font-size:13px;font-weight:600">${gavg("big",g.big)}</td><td class="num">${man(sum(all,c=>MY[c.small]||0))}</td><td class="num">${man(sum(all,c=>paid(c.small)))}</td><td class="num">${man(sum(all,c=>plan(c.small)))}</td><td colspan="3"></td></tr>`}
+    if(g.big!==lastBig&&S.big==="전체"){lastBig=g.big;const all=CATS.filter(c=>c.big===g.big);rows+=`<tr class="big"><td>${g.big}</td><td class="num mut" style="font-size:13px;font-weight:600">${gavg("big",g.big)}</td><td class="num">${man(sum(all,c=>MY[c.small]||0))}</td><td class="num">${man(sum(all,c=>paid(c.small)))}</td><td class="num">${man(sum(all,c=>plan(c.small)))}</td><td colspan="3"></td></tr>`}
     rows+=`<tr class="grp"><td>${g.mid}</td><td class="num mut" style="font-weight:600">${gavg("mid",g.mid)}</td><td class="num">${man(gb)}</td><td class="num">${man(gp)}</td><td class="num">${man(gq)}</td><td class="num ${gb-gp-gq<0?'red':''}">${gb?man(gb-gp-gq):""}</td><td colspan="2"></td></tr>`;
-    mob+=`<div class="mgh"><span>${S.big==="전체"?g.big+" · ":""}${g.mid}</span><span>${man(gp+gq)} / ${man(gb)}</span></div><div class="card" style="padding:4px 16px">`;
+    mob+=`<div class="mgh mid"><span>${S.big==="전체"?g.big+" · ":""}${g.mid}</span><span>${man(gp+gq)} / ${man(gb)}</span></div><div class="card" style="padding:4px 16px">`;
     g.items.forEach(c=>{
       const b=MY[c.small]||0,p=paid(c.small),q=plan(c.small),l=b-p-q,a=avgOf(c),pct=b?Math.round((p+q)/b*100):0;
       const nm=c.custom?`<input class="nmin" data-ren="${c.id}" value="${esc(c.small)}">`:c.small;
@@ -969,12 +979,12 @@ function vBudget(){
   const tb=sum(cs,c=>MY[c.small]||0),tp=sum(cs,c=>paid(c.small)),tq=sum(cs,c=>plan(c.small));
   return `
   <div class="ph"><h1>예산</h1><p><b>색칠된 칸</b>에 우리 예산만 적으세요. 냈어요·남은 돈은 지출 탭에서 자동으로 채워져요.</p></div>
-  <div class="pills">${bigs.map(b=>`<button class="${S.big===b?'on':''}" data-act="big" data-v="${b}">${b}<small>${man(sum(CATS.filter(c=>b==="전체"||c.big===b),c=>MY[c.small]||0))}</small></button>`).join("")}</div>
+  <div class="btab" role="tablist">${bigs.map(b=>`<button role="tab" class="${S.big===b?'on':''}${b==="전체"?' all':''}" data-act="big" data-v="${b}">${b==="전체"?"전체 보기":b}<small>${man(sum(CATS.filter(c=>b==="전체"||c.big===b),c=>MY[c.small]||0))}</small></button>`).join("")}</div>
   <div class="basis" data-act="basis">남들 평균 기준 <b>${reg().name}</b> ▾ <span style="font-size:12px;color:var(--muted)">소비자원 2026.8 · 듀오 2026</span></div>
   <div class="avbar"><button class="btn" data-act="fillavg" style="padding:6px 12px">평균으로 예산 채우기</button><span class="mut"><i class="k"></i>점선 칸 = 평균으로 넣은 값 · 칸에 숫자만 치면 우리 예산이 돼요(만원) · Enter·↓로 아래 칸 · 엑셀에서 금액 한 줄(또는 항목·금액 두 줄)을 복사해 붙여 넣어도 돼요</span>
     <span class="mut" style="flex-basis:100%;font-size:12px">대관료·식대·스드메 등 11개는 소비자원 <b>지역 평균</b>, <sup class="src">참고</sup>는 엑셀 25~26 평균·듀오 평균을 나눈 값, <sup class="src est">추정</sup>은 흔한 금액으로 잡은 참고값이에요. 신혼집(계약금·잔금 등)과 여행사 패키지는 사람마다 너무 달라서 비워 둬요.</span></div>
   <div class="grid g4" style="margin-bottom:14px">
-    <div class="card kpi"><div class="l">예산</div><div class="v">${man(tb)}</div></div>
+    <div class="card kpi"><div class="l">${S.big==="전체"?"":S.big+" "}예산</div><div class="v">${man(tb)}</div></div>
     <div class="card kpi"><div class="l">냈어요</div><div class="v">${man(tp)}</div></div>
     <div class="card kpi"><div class="l">낼 예정</div><div class="v">${man(tq)}</div></div>
     <div class="card kpi hl"><div class="l">남은 돈</div><div class="v">${man(tb-tp-tq)}</div></div>
