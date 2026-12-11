@@ -1748,8 +1748,11 @@ function sugPick(viaTab){
 }
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.sug!=null)sugShow(t)});
 document.addEventListener("focusin",e=>{const t=e.target;
-  if(t.matches&&t.matches("input.ce:not([type=checkbox]),input.ly")&&S.mode==="pc")setTimeout(()=>{if(document.activeElement===t){try{t.select()}catch(x){}}},0);   // 엑셀처럼 칸에 들어가면 통째로 선택 → 바로 덮어쓰기
+  if(t.matches&&t.matches("input.ce:not([type=checkbox]),input.ly")&&S.mode==="pc"){try{t.select()}catch(x){}t._selUp=true}   // 엑셀처럼 칸에 들어가면 통째로 선택 → 바로 덮어쓰기
 });
+// 마우스로 눌러 들어오면 손 뗄 때 브라우저가 선택을 풀고 커서를 중간에 둠 → 첫 글자가 중간에 들어가던 것 막기
+document.addEventListener("mouseup",e=>{const t=e.target;if(t&&t._selUp){t._selUp=false;e.preventDefault();try{t.select()}catch(x){}}});
+document.addEventListener("keydown",e=>{const t=e.target;if(t&&t._selUp)t._selUp=false},true);
 document.addEventListener("focusout",e=>{if(SUG.el&&e.target===SUG.el)setTimeout(()=>{if(document.activeElement!==SUG.el)sugHide()},120)});
 addEventListener("scroll",()=>{if(SUG.el)sugHide()},true);
 // 후보가 떠 있을 때는 ↑↓·Enter·Tab·Esc를 후보가 먼저 가져감
@@ -1920,6 +1923,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
+  if(t.id==="fD"&&t.closest("tr.newrow")){const v=t.value.trim();if(!v)return;const d=parseDate(v);   // 새 줄 날짜도 칸을 나가면 바로 2026-12-14 꼴로
+    if(d){t.value=d;t.classList.remove("bad")}else{t.classList.add("bad");moneyNote("날짜를 읽지 못했어요. 예: 10.15, 2026-10-15")}return}
   if(t.dataset.bud!=null){const n=parseMoney(t.value,"man");MY[t.dataset.bud]=n==null?0:Math.round(n*10000);(P.autoB=P.autoB||{})[t.dataset.bud]=false;later();}
   else if(t.dataset.xf!=null){const e=EXP[+t.dataset.xi],f=t.dataset.xf;
     if(f==="s"){const v=t.value.trim();if(!cat(v)){t.classList.add("bad");toast('<span class="red">목록에 있는 항목만 쓸 수 있어요. 글자를 치면 찾아줘요.</span>');t.value=e.s;setTimeout(()=>t.classList.remove("bad"),1500);return}e.s=v}
