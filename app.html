@@ -601,6 +601,8 @@ tr.newrow .pickbtn{background:#fff}
 .sns{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:14px;font-size:16px;font-weight:700;margin-bottom:8px;border:1px solid var(--line);width:100%;background:#fff}
 .sns.k{background:#FEE500;border-color:#FEE500}
 .sns.n{background:#03C75A;border-color:#03C75A;color:#fff}
+.lgbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#FFFCEC;border:1px solid #F1DC6E;padding:14px 16px;margin:0 0 18px}
+.lgbar b{font-size:16px}.lgbar p{margin:3px 0 0;font-size:13px;color:var(--muted)}.lgbar .btn{margin-left:auto;white-space:nowrap}
 .foot{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
 .locked{text-align:center;padding:40px 20px}
 .locked img{width:120px}
@@ -822,6 +824,7 @@ function vHome(){
   const ddOf=d=>{const n=Math.round((new Date(d)-TODAY)/864e5);return n>0?`D-${n}`:n===0?"오늘":`${-n}일 지남`};
   return `
   <div class="ph"><h1>${names()}의 결혼 준비</h1><p>${wedText()} · <b>${ddText()}</b> · 지금은 <b>${st}</b> 단계예요${P.wed?"":' · <button class="linkb" data-go="set">예식일 적기</button>'}</p></div>
+  ${!CL.id&&SB?`<div class="lgbar"><div><b>배우자와 같이 쓰려면 로그인하세요</b><p>둘이 한 가계부에 같이 적고, 폰·PC 어디서든 이어서 봐요. 지금 적은 건 그대로 옮겨져요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
 
   <div class="grid g4">
     <div class="card kpi"><div class="l">우리 예산</div><div class="v">${man(tb)}</div><div class="s">${tb?"예산 탭 항목 합계":'<button class="linkb" data-go="budget">예산 적으러 가기 ›</button>'}</div></div>
@@ -1549,7 +1552,7 @@ function vHall(){
 
 /* ================= 공통 ================= */
 const fab=()=>`<div class="fabw"><button class="fab" data-act="mexp"><i>+</i>지출 적기</button></div>`;
-const foot=()=>`<div class="foot">${CL.id?"기록은 계정에 저장돼요. 로그인하면 폰·PC 어디서든 이어서 써요.":`기록은 이 브라우저에만 저장돼요. <button class="linkb" data-go="set">설정·백업</button>에서 가끔 백업해 두세요.`} · 남들 평균 출처: 한국소비자원 참가격(2026년 8월), 듀오 2026 결혼비용 보고서 · <a href="./">남들은 얼마 쓸까</a> · <a href="perks.html">혜택</a> · <a href="partner.html">광고·제휴 신청</a> · <a href="privacy.html">개인정보처리방침</a><br>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div>`;
+const foot=()=>`<div class="foot">${CL.id?"기록은 계정에 저장돼요. 로그인하면 폰·PC 어디서든 이어서 써요.":`기록은 이 브라우저에만 저장돼요. ${SB?'배우자와 같이 쓰려면 <button class="linkb" data-act="login">로그인</button>하세요. ':''}<button class="linkb" data-go="set">설정·백업</button>에서 가끔 백업해 두세요.`} · 남들 평균 출처: 한국소비자원 참가격(2026년 8월), 듀오 2026 결혼비용 보고서 · <a href="./">남들은 얼마 쓸까</a> · <a href="perks.html">혜택</a> · <a href="partner.html">광고·제휴 신청</a> · <a href="privacy.html">개인정보처리방침</a><br>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div>`;
 const NAV=[["home","홈"],["budget","예산"],["exp","지출"],["sdm","스드메 견적"],["guest","하객"],["todo","할일"],["hall","웨딩홀"],["perks","혜택"],["set","설정·백업"]];
 const VIEWS={home:vHome,budget:vBudget,exp:vExp,sdm:vSdm,guest:vGuest,todo:vTodo,hall:vHall,perks:vPerks,set:vSet};
 
