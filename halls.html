@@ -193,7 +193,8 @@ function opts(){
   document.getElementById("area").innerHTML=`<option value="">구·시 전체</option>`+areas.map(a=>`<option ${a===st.area?"selected":""}>${esc(a)}</option>`).join("");
   const types=[...new Set(ALL.map(h=>h.type).filter(Boolean))];
   document.getElementById("type").innerHTML=`<option value="">홀 종류 전체</option>`+types.map(a=>`<option ${a===st.type?"selected":""}>${esc(a)}</option>`).join("");
-  if(window.HEX)document.getElementById("good").innerHTML=`<option value="">후기로 거르기</option>`+HEX.AX.map(a=>`<option value="${a}" ${st.good===a?"selected":""}>${a} 좋다는 말 많은 홀</option>`).join("");
+  const GOODTXT={"가격":"가격이 합리적이다","홀":"홀이 예쁘다","음식":"음식이 맛있다","주차":"주차가 편하다","교통":"교통이 편하다","하객 편의":"하객 편의가 좋다"};
+  if(window.HEX)document.getElementById("good").innerHTML=`<option value="">후기로 거르기</option>`+HEX.AX.map(a=>`<option value="${a}" ${st.good===a?"selected":""}>${GOODTXT[a]||a+" 좋다는 말 많은 홀"}</option>`).join("");
   document.getElementById("rg").innerHTML=RG.map(([k,l])=>`<button class="${st.rg===k?"on":""}" data-rg="${k}">${l} <small>${k==="all"?ALL.length:ALL.filter(h=>h.region===k).length}</small></button>`).join("");
 }
 function hexBox(h){
