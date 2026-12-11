@@ -1240,14 +1240,14 @@ function quoteCard(q,qi){
       ${miss.length?`<div class="miss">물어봤나요? 자주 붙는 추가금 ${miss.slice(0,5).map(([kk,n])=>`<button data-act="exquick" data-qi="${qi}" data-v="${kk}|${esc(n)}">+ ${n.startsWith(KN[kk])?"":KN[kk]+" "}${esc(n)} · 보통 ${m1(sv(kk,n,2))}</button>`).join("")}</div>`:""}
     </div>
     <div class="qsum"><div class="r"><span>기본가 합${q.disc?" (할인 뺌)":""}</span><span>${m1(base)}</span></div><div class="r"><span>추가금 합</span><span>${m1(ex)}</span></div>
-      <div class="t"><span>진짜 총액</span><b>${m1(tot)}</b></div>
+      <div class="t"><span>총액</span><b>${m1(tot)}</b></div>
       ${st&&st.mid!=null&&base>0?`<div class="mut" style="font-size:12px;margin-top:4px">기본가 합이 ${esc(st.area)} 스드메 패키지 중간값(${m1(st.mid)})보다 ${base>st.mid?`<b class="red">${m1(base-st.mid)} 비싸요</b>`:`<b class="grn">${m1(st.mid-base)} 싸요</b>`}</div>`:""}
       <button class="btn wide ${q.done?"ghost":""}" data-act="qdone" data-qi="${qi}" style="margin-top:10px">${q.done?"확정됨 · 다시 반영하기":"이 견적으로 확정"}</button></div>
   </div>`;
 }
 function vSdm(){
   const tabs=[["q","내 견적"],["v","업체 가격표"],["x","추가금 미리 보기"]];
-  const head=`<div class="ph"><h1>스드메 견적</h1><p>받은 견적을 적으면 <b>추가금까지 더한 진짜 총액</b>과 우리 지역 가격을 같이 보여줘요.${SDM?` <span style="font-size:13px;color:var(--muted)">(남들 가격: 한국소비자원 참가격 ${SDM.asOf} 계약 금액)</span>`:""}</p></div>
+  const head=`<div class="ph"><h1>스드메 견적</h1><p>받은 견적을 적으면 <b>추가금까지 더한 실제 총액</b>과 우리 지역 가격을 같이 보여줘요.${SDM?` <span style="font-size:13px;color:var(--muted)">(남들 가격: 한국소비자원 참가격 ${SDM.asOf} 계약 금액)</span>`:""}</p></div>
     <div class="pills">${tabs.map(([k,l])=>`<button class="${S.sdmTab===k?"on":""}" data-act="sdmtab" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="basis" data-act="basis">남들 가격 기준 <b>${reg().name}</b> ▾</div>`;
   if(!SDM)return head+'<p class="empty">가격 자료를 불러오지 못했어요.</p>'+foot();
@@ -1261,7 +1261,7 @@ function vSdm(){
     ${distBar(st,QUOTES.length?Math.min(...QUOTES.map(qBase).filter(x=>x>0).concat([Infinity])):0)}
     ${P.region!=="all"?`<div class="mut" style="font-size:13px">항목별 중간값 · 스튜디오 ${m1(sv("studio","기본가격",2))} · 드레스(본식+촬영) ${m1(sv("dress","(본식+촬영)기본가격",2))} · 메이크업(실장) ${m1(sv("makeup","(실장)기본가격",2))}</div>`:""}
   </div>
-  ${QUOTES.length>1?`<div class="tw" style="margin-bottom:14px"><table><thead><tr><th>견적</th><th class="num">기본가 합</th><th class="num">추가금</th><th class="num">진짜 총액</th></tr></thead><tbody>
+  ${QUOTES.length>1?`<div class="tw" style="margin-bottom:14px"><table><thead><tr><th>견적</th><th class="num">기본가 합</th><th class="num">추가금</th><th class="num">총액</th></tr></thead><tbody>
     ${QUOTES.map((q,i)=>`<tr${i===best?' class="plan"':""}><td class="nm">${esc(q.name)}${q.done?' <span class="tag y">확정</span>':""}${i===best?' <span class="tag y">제일 싸요</span>':""}</td><td class="num">${m1(qBase(q))}</td><td class="num">${m1(qEx(q))}</td><td class="num b">${m1(qBase(q)+qEx(q))}</td></tr>`).join("")}
   </tbody></table></div>`:""}
   <div class="qgrid">${QUOTES.map(quoteCard).join("")}
@@ -1550,7 +1550,7 @@ function vHall(){
   if(HALLS.some(h=>h.memo))body+=`<tr><td class="st">혜택·조건 메모</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}" style="white-space:pre-wrap;font-size:13px;max-width:220px">${esc(h.memo||"")}</td>`).join("")}</tr>`;
   body+=`<tr class="sum"><td class="st">총 비용</td><td class="best" style="font-weight:400">대관료+식대×보증</td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${cost[k].toLocaleString()}만</td>`).join("")}</tr>`;
   return `<div class="ph"><h1>웨딩홀 비교</h1><p>투어 전에 홀 이름을 적고, 다녀와서 <b>내용과 점수(1~5)</b>만 채우세요. 점수 합이 제일 높은 홀에 표시돼요.</p><p class="mut" style="font-size:13px;margin-top:4px"><b>육각형</b> 순위는 6개 분야 평균에 <b>우리가 중요하게 보는 칸</b>을 반영한 것이고, 표 맨 아래 <b>단순 합계</b>는 40칸 점수를 그냥 더한 값이라 1위가 다를 수 있어요. 고민될 땐 육각형 순위를 먼저 보세요.</p></div>
-  <div class="card" style="margin-bottom:14px;padding:14px 16px"><b style="font-size:16px">상담 가서 바로 적기</b> <span class="mut" style="font-size:13px">· 정신없는 상담 중에도 폰으로 버튼·숫자만 누르면 아래 표가 채워져요. 견적서 사진도 같이 남겨요.</span>
+  <div class="card" style="margin-bottom:14px;padding:14px 16px"><b style="font-size:16px">상담 가서 바로 적기</b> <span class="mut" style="font-size:13px">· 상담하면서 폰으로 버튼만 톡톡 누르면 아래 표가 채워져요. 견적서 사진도 같이 남겨요.</span>
     <div class="cstart" style="margin:10px 0 0">${HALLS.map((h,k)=>`<button data-act="csopen" data-v="${k}"><span>${esc(h.name)}</span><small>${hFilled(h)?`${hFilled(h)}/${HALLROWS.length} 적음`:"상담 모드 열기"} ›</small></button>`).join("")}</div>
     <div style="margin-top:10px;font-size:13px"><a class="linkb" href="halls.html">웨딩홀 리스트·후기 보기 ›</a> <span class="mut">· 리스트에서 '가계부 비교표에 넣기'를 누르면 여기로 들어와요</span></div></div>
   ${vHex()}
