@@ -1381,7 +1381,7 @@ function vGuest(){
   <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;flex-wrap:wrap;gap:10px">
     <div class="pills" style="margin:0">${["전체",...SIDES].map(s=>`<button class="${S.gside===s?'on':''}" data-act="gside" data-v="${s}">${s}<small>${s==="전체"?GUESTS.length:GUESTS.filter(g=>g.side===s).length}</small></button>`).join("")}</div>
   </div>
-  <div class="card" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px"><input id="gN" class="md" placeholder="이름" style="flex:1;min-width:100px;padding:9px"><select id="gS" class="sm" style="padding:9px">${SIDES.map(s=>`<option>${s}</option>`).join("")}</select><button class="btn" data-act="addg">추가</button></div>
+  <div class="card" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px"><input id="gN" class="md" placeholder="이름" style="flex:1;min-width:100px;padding:9px"><select id="gS" class="sm" style="padding:9px">${SIDES.map(s=>`<option ${S.gAdd===s?"selected":""}>${s}</option>`).join("")}</select><button class="btn" data-act="addg">추가</button></div>
   ${body}
   ${list.length>S.gshow?`<div style="text-align:center;margin-top:12px"><button class="addrow" data-act="gmore">${list.length-S.gshow}명 더 보기</button></div>`:""}
   ${foot()}`;
@@ -1766,6 +1766,11 @@ document.addEventListener("focusin",e=>{const t=e.target;
 // 마우스로 눌러 들어오면 손 뗄 때 브라우저가 선택을 풀고 커서를 중간에 둠 → 첫 글자가 중간에 들어가던 것 막기
 document.addEventListener("mouseup",e=>{const t=e.target;if(t&&t._selUp){t._selUp=false;e.preventDefault();try{t.select()}catch(x){}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t._selUp)t._selUp=false},true);
+// 하객: 이름 치고 Enter면 바로 추가, 이름 칸에 다시 커서(측은 방금 고른 그대로) → 연달아 입력
+function addGuest(){const g=document.getElementById("gN");const n=g?g.value.trim():"";if(!n){if(g)g.focus();return}const side=document.getElementById("gS").value;S.gAdd=side;
+  GUESTS.unshift({name:n,side,prev:false,inv:false,close:false,plus:0,memo:"",aDay:0,aGift:0,aHow:""});S.gside="전체";render();
+  const g2=document.getElementById("gN");if(g2)g2.focus();moneyNote(`${n} 님 추가했어요 (${side})`)}
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="gN"&&e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();addGuest()}});
 document.addEventListener("focusout",e=>{if(SUG.el&&e.target===SUG.el)setTimeout(()=>{if(document.activeElement!==SUG.el)sugHide()},120)});
 addEventListener("scroll",()=>{if(SUG.el)sugHide()},true);
 // 후보가 떠 있을 때는 ↑↓·Enter·Tab·Esc를 후보가 먼저 가져감
@@ -1884,7 +1889,7 @@ document.addEventListener("click",e=>{
     case"gt":{const g=GUESTS[+a.dataset.i];g[a.dataset.k]=!g[a.dataset.k];render();break;}
     case"gside":S.gside=v;S.gshow=15;render();break;
     case"gmore":S.gshow+=30;render();break;
-    case"addg":{const n=document.getElementById("gN").value.trim();if(!n)return;GUESTS.unshift({name:n,side:document.getElementById("gS").value,prev:false,inv:false,close:false,plus:0,memo:"",aDay:0,aGift:0,aHow:""});S.gside="전체";render();break;}
+    case"addg":addGuest();break;
     case"todo":{const t=a.dataset.t;DONE.has(t)?DONE.delete(t):DONE.add(t);render();break;}
     case"stage":S.stage=v;render();break;
     case"start":{const w=document.getElementById("stW"),tbd=document.querySelector('[data-tbd="stW"]');

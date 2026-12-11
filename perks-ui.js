@@ -86,6 +86,6 @@
 .pk.flash{outline:3px solid #D9B300}`;
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   const NOTE = `<div class="pknote"><span class="pkad">광고</span><span>여기 혜택은 OUR WEDDING이 업체에서 <b>광고비나 수수료를 받고</b> 소개하는 거예요. 계약 전에 조건을 꼭 직접 확인하세요.</span></div>`;
-  const EMPTY = `<div class="pkempty">아직 준비 중인 혜택이에요. 예비부부에게 혜택을 주고 싶은 업체라면 신청해 주세요.<br><a href="partner.html">광고·제휴 신청하기</a><div style="font-size:12px;color:#8B909B;margin-top:8px">웨딩홀 · 스드메 · 예물 · 혼수 가전·가구 · 신혼여행 · 청첩장 · 한복 · 스냅</div></div>`;
+  const EMPTY = `<div class="pkempty"><b style="display:block;font-size:17px;color:#1C1F26;margin-bottom:6px">신랑·신부가 받을 수 있는 혜택을 모으고 있어요</b>할인이나 사은품이 들어오면 여기에 올라가요. 예산·할 일에서 그 항목을 준비할 때도 옆에 같이 떠요.<div style="font-size:12px;color:#8B909B;margin-top:10px">웨딩홀 · 스드메 · 예물 · 혼수 가전·가구 · 신혼여행 · 청첩장 · 한복 · 스냅</div></div>`;
   window.PERKS = { CATS, STAGE_CATS, load, click, card, chip, forItem, forTodo, forHall, forVendor, forStage, NOTE, EMPTY, dday, list: () => list || [] };
 })();
