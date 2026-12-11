@@ -76,7 +76,7 @@ footer a{color:var(--sub)}
   let seg = (location.hash || "").slice(1); if (!SEG.some(s => s[0] === seg)) seg = "guide";
   const data = k => k === "recent" ? N.recent() : N.saved(k);
   const EMPTY = {
-    guide: ["가이드 글 끝에 있는 하트를 누르면 여기로 와요.", "board.html", "가이드 보러 가기"],
+    guide: ["가이드 글 제목 아래나 마지막 장의 하트를 누르면 여기로 와요.", "board.html", "가이드 보러 가기"],
     hall: ["웨딩홀 리스트에서 하트를 누르면 여기로 와요.", "halls.html", "웨딩홀 보러 가기"],
     recent: ["아직 본 게 없어요. 가이드 글이나 결혼 비용을 열어 보면 여기 쌓여요.", "./", "홈으로"],
   };

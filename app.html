@@ -990,7 +990,7 @@ function vBudget(){
     <div class="card kpi hl"><div class="l">남은 돈</div><div class="v">${man(tb-tp-tq)}</div></div>
   </div>
   <div style="margin:0 0 12px"><button class="addrow" data-act="pick" data-v="cat">+ 원하는 분류·항목 새로 만들기</button> <span class="mut" style="font-size:12px">대분류·중분류부터 새로 만들 수 있어요</span></div>
-  ${S.mode==="pc"?`<div class="tw"><table class="xl bud"><thead><tr><th>항목</th><th class="num">남들 평균</th><th class="num">우리 예산</th><th class="num">냈어요</th><th class="num">낼 예정</th><th class="num">남은 돈</th><th>진행</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:mob}
+  ${S.mode==="pc"?`<div class="tw"><table class="xl bud"><thead><tr><th>항목</th><th class="num">남들 평균</th><th class="num">우리 예산 (만원)</th><th class="num">냈어요</th><th class="num">낼 예정</th><th class="num">남은 돈</th><th>진행</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:mob}
   ${S.mode==="mo"?fab():""}${foot()}`;
 }
 
@@ -1122,7 +1122,7 @@ function homePerks(){
 function expForm(m){
   const opt=PAY.map(p=>`<option ${p===S.pay?"selected":""}>${p}</option>`).join("");
   if(m) return `<div class="mform">
-    <label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="예: 1500000">
+    <label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000">
     <label>어디에 썼어요? <span class="mut" style="font-weight:400">대분류 → 중분류 → 항목</span></label>
     <input type="hidden" id="fS" value="${esc(S.pk.small||"")}"><input id="pkq" placeholder="바로 찾기: 예) 대관료, 스냅" autocomplete="off">
     <div id="pk" class="pk inline">${pkInner()}</div>
@@ -1138,7 +1138,7 @@ function expForm(m){
   return `<div class="card" style="margin-bottom:14px"><div class="form">
     <div><label>날짜</label><input id="fD" type="date" value="${todayISO()}"></div>
     <div><label>항목 (글자 치면 검색)</label><input id="fS" list="catlist" placeholder="예: 스냅"></div>
-    <div><label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="1500000"></div>
+    <div><label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000"></div>
     <div><label>결제 수단</label><select id="fP">${opt}</select></div>
     <div><label>카드 할부</label><select id="fN" ${isCard(S.pay)?"":"disabled"}>${insOpts(0)}</select></div>
     <div><label>상태</label><div class="seg" id="fSt"><button class="${S.st==="완료"?"on":""}" data-act="st" data-v="완료">냈어요</button><button class="${S.st==="예정"?"on":""}" data-act="st" data-v="예정">낼 예정</button></div></div>
@@ -1157,7 +1157,7 @@ function vExp(){
     const stOpt=v=>`<option value="완료" ${v==="완료"?"selected":""}>냈어요</option><option value="예정" ${v==="예정"?"selected":""}>낼 예정</option>`;
     const newRow=`<tr class="newrow"><td><input class="ce c-d" id="fD" value="${todayISO()}" placeholder="10.15" data-fk="n-d" autocomplete="off" title="예: 10.15 · 10/15 · 15(이번 달) · 오늘"></td>
       <td><div class="sx"><input class="ce c-s" id="fS" data-sug="new" value="${esc(cat(S.newS)?S.newS:"")}" placeholder="항목 (예: 대관료)" data-fk="n-s" autocomplete="off"><button class="sxb" data-act="pick" data-v="new" tabindex="-1" title="목록에서 고르기">▾</button></div></td>
-      <td><input class="ce c-a num" id="fA" inputmode="numeric" placeholder="금액" data-fk="n-a"></td>
+      <td><input class="ce c-a num" id="fA" inputmode="numeric" placeholder="예: 150만" data-fk="n-a" title="150만·1500000 둘 다 돼요"></td>
       <td><select class="ce c-p" id="fP" data-fk="n-p">${opt(S.pay)}</select></td>
       <td class="insc"><select class="ce c-n" id="fN" data-fk="n-n" ${isCard(S.pay)?"":"disabled"} title="카드로 낼 때만 할부를 고를 수 있어요">${insOpts(0)}</select></td>
       <td><select class="ce c-st" id="fStS" data-fk="n-st">${stOpt(S.st)}</select></td>
@@ -1177,7 +1177,7 @@ function vExp(){
       <td class="pad"><input type="checkbox" ${e.r?"checked":""} ${k("r")}></td>
       <td class="num pad ${l<0?'red b':''}">${l==null?'<span class="mut">예산 없음</span>':man(l)}</td>
       <td><button class="x" data-act="delexp" data-i="${i}" title="이 줄 지우기">×</button></td></tr>`}).join("");
-    body=`<div class="hint" id="fH" style="margin:0 0 8px">엑셀처럼 쓰면 돼요. 옆 칸은 <b>Tab</b>·<b>←→</b>, 위아래는 <b>↑↓</b>·<b>Enter</b>. 맨 위 레몬 줄에 날짜·항목·금액을 치고 <b>Enter</b>면 한 줄 추가. 항목은 글자를 치면 후보가 떠요. 날짜는 <b>10.15</b>처럼만 쳐도 돼요. 엑셀에서 여러 줄을 복사해 레몬 줄에 붙여 넣으면 한 번에 들어가요.</div>
+    body=`<div class="hint" id="fH" style="margin:0 0 8px">엑셀처럼 쓰면 돼요. 옆 칸은 <b>Tab</b>·<b>←→</b>, 위아래는 <b>↑↓</b>·<b>Enter</b>. 맨 위 <b>빈 입력 줄</b>(날짜가 오늘로 채워진 줄)에 날짜·항목·금액을 치고 <b>Enter</b>면 한 줄 추가. 항목은 글자를 치면 후보가 떠요. 날짜는 <b>10.15</b>처럼만 쳐도 돼요. 엑셀에서 여러 줄을 복사해 맨 위 입력 줄에 붙여 넣으면 한 번에 들어가요.</div>
     <div class="tw"><table class="xl"><thead><tr><th>날짜</th><th>항목</th><th class="num">금액 (원)</th><th>결제 수단</th><th>할부</th><th>상태</th><th>업체</th><th>메모</th><th>현금영수증</th><th class="num">이 항목 남은 예산</th><th></th></tr></thead><tbody>${newRow}${rows}</tbody></table></div>`;
   } else {
     const byM={};[...fl].sort((a,b)=>a.d<b.d?1:-1).forEach(e=>{(byM[e.d.slice(0,7)]=byM[e.d.slice(0,7)]||[]).push(e)});
@@ -1364,7 +1364,7 @@ function vGuest(){
     ${sh.map(({g,i})=>`<tr><td><input class="ce" style="width:92px;font-weight:600" value="${esc(g.name)}" ${gk(i,"name")}></td>
       <td><select class="ce" style="width:104px" ${gk(i,"side")}>${SIDES.map(x=>`<option ${x===g.side?"selected":""}>${x}</option>`).join("")}</select></td>
       <td class="pad">${tg(i,"prev",g.prev)}</td><td class="pad">${tg(i,"inv",g.inv)}</td><td class="pad">${tg(i,"close",g.close)}</td>
-      <td><input class="ce num" style="width:52px" value="${g.plus}" ${gk(i,"plus")}></td><td class="num b pad">${exp(g)||'<span class="mut">0</span>'}</td>
+      <td>${(g.prev||g.inv||g.close)?`<input class="ce num" style="width:52px" value="${g.plus}" ${gk(i,"plus")}>`:'<span class="mut" style="font-size:12px" title="이전 경조사·청첩장 모임·친분 중 하나를 ✔하면 적을 수 있어요">✔ 먼저</span>'}</td><td class="num b pad">${exp(g)||'<span class="mut">0</span>'}</td>
       <td><input class="ce num" style="width:72px" value="${gDay(g)||""}" placeholder="예식 후" ${gk(i,"day")}></td>
       <td><input class="ce num" style="width:104px" value="${gGift(g)?gGift(g).toLocaleString():""}" ${gk(i,"gift")}></td>
       <td><select class="ce" style="width:96px" ${gk(i,"how")}><option></option><option ${gHow(g)==="계좌이체"?"selected":""}>계좌이체</option><option ${gHow(g)==="현금"?"selected":""}>현금</option></select></td>
@@ -1545,11 +1545,11 @@ function vHall(){
     if(r[0]){lastG=r[0];body+=`<tr class="grp"><td class="st">${r[0]}</td><td></td>${HALLS.map(()=>`<td></td><td></td>`).join("")}</tr>`}
     body+=`<tr><td class="st">${r[1]}</td><td class="best">${r[2]}</td>${HALLS.map((h,k)=>`<td class="v ${k===best?'top':''}"><span contenteditable data-hv="${k},${ri}">${esc(h.v[ri]||"")}</span></td><td class="${k===best?'top':''}"><select data-hs="${k},${ri}">${[1,2,3,4,5].map(x=>`<option ${h.sc[ri]==x?"selected":""}>${x}</option>`).join("")}</select></td>`).join("")}</tr>`;
   });
-  body+=`<tr class="sum"><td class="st">점수 합계</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${tot[k]}점</td>`).join("")}</tr>`;
-  body+=`<tr class="sum"><td class="st">순위</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${rank[k]}위 ${k===best?'<span class="tag y">추천</span>':""}</td>`).join("")}</tr>`;
+  body+=`<tr class="sum"><td class="st">점수 단순 합계</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${tot[k]}점</td>`).join("")}</tr>`;
+  body+=`<tr class="sum"><td class="st">합계 순위</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${rank[k]}위</td>`).join("")}</tr>`;
   if(HALLS.some(h=>h.memo))body+=`<tr><td class="st">혜택·조건 메모</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}" style="white-space:pre-wrap;font-size:13px;max-width:220px">${esc(h.memo||"")}</td>`).join("")}</tr>`;
   body+=`<tr class="sum"><td class="st">총 비용</td><td class="best" style="font-weight:400">대관료+식대×보증</td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${cost[k].toLocaleString()}만</td>`).join("")}</tr>`;
-  return `<div class="ph"><h1>웨딩홀 비교</h1><p>투어 전에 홀 이름을 적고, 다녀와서 <b>내용과 점수(1~5)</b>만 채우세요. 점수 합이 제일 높은 홀에 표시돼요.</p></div>
+  return `<div class="ph"><h1>웨딩홀 비교</h1><p>투어 전에 홀 이름을 적고, 다녀와서 <b>내용과 점수(1~5)</b>만 채우세요. 점수 합이 제일 높은 홀에 표시돼요.</p><p class="mut" style="font-size:13px;margin-top:4px"><b>육각형</b> 순위는 6개 분야 평균에 <b>우리가 중요하게 보는 칸</b>을 반영한 것이고, 표 맨 아래 <b>단순 합계</b>는 40칸 점수를 그냥 더한 값이라 1위가 다를 수 있어요. 고민될 땐 육각형 순위를 먼저 보세요.</p></div>
   <div class="card" style="margin-bottom:14px;padding:14px 16px"><b style="font-size:16px">상담 가서 바로 적기</b> <span class="mut" style="font-size:13px">· 정신없는 상담 중에도 폰으로 버튼·숫자만 누르면 아래 표가 채워져요. 견적서 사진도 같이 남겨요.</span>
     <div class="cstart" style="margin:10px 0 0">${HALLS.map((h,k)=>`<button data-act="csopen" data-v="${k}"><span>${esc(h.name)}</span><small>${hFilled(h)?`${hFilled(h)}/${HALLROWS.length} 적음`:"상담 모드 열기"} ›</small></button>`).join("")}</div>
     <div style="margin-top:10px;font-size:13px"><a class="linkb" href="halls.html">웨딩홀 리스트·후기 보기 ›</a> <span class="mut">· 리스트에서 '가계부 비교표에 넣기'를 누르면 여기로 들어와요</span></div></div>

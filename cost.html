@@ -191,14 +191,14 @@ footer a{color:var(--sub)}
       </div>
       <div class="card">
         <h2 style="font-size:16px">따로 고르는 것들</h2>
-        <p class="lead" style="margin-bottom:6px">꽃장식, 폐백실 같은 것. 단위는 만원이에요.</p>
-        <table><thead><tr><th>항목</th><th class="num" id="optHead">전국</th><th class="num">전국</th></tr></thead><tbody id="optTable"></tbody></table>
+        <p class="lead" style="margin-bottom:6px">꽃장식, 폐백실 같은 것. 단위는 만원이에요. 처음 보는 말은 <a href="board.html?s=g0">웨딩 용어 사전</a>에 있어요.</p>
+        <table><thead><tr><th>항목</th><th class="num" id="optHead">전국</th><th class="num" id="optAll">전국</th></tr></thead><tbody id="optTable"></tbody></table>
       </div>
     </div>
   </section>
 
   <section class="pane" data-pane="month">
-    <p class="lead">예식 달마다 계약 금액 중간값이에요. 제일 싼 달은 진하게 칠했어요. 먼 달은 아직 계약이 적어서 바뀔 수 있어요.</p>
+    <p class="lead">예식 달마다 <b>결혼식장·스드메</b> 계약 금액 중간값이에요(단위 만원). 제일 싼 달은 진하게 칠했어요. 먼 달은 아직 계약이 적어서 바뀔 수 있어요.</p>
     <div class="card"><div class="months" id="months"></div></div>
   </section>
 
@@ -285,8 +285,10 @@ footer a{color:var(--sub)}
     $("zoneTable").innerHTML =
       row("대관료", fmt(Z.rental), "만원") + row("식대 합계", fmt(Z.meal), "만원") +
       row("1인당 식대", Z.perMeal.toFixed(1), "만원") + row("최소 보증 인원", Z.minGuest, "명") + row("스드메 패키지", fmt(Z.sdm), "만원");
-    $("optHead").textContent = Z.name;
-    $("optTable").innerHTML = D.options.map(o => "<tr><td>" + o[0] + '</td><td class="num hl">' + o[1 + zi] + '</td><td class="num" style="color:var(--muted)">' + o[1] + "</td></tr>").join("");
+    const one = z === "all", TIP = {"본식 원판 사진": "예식 뒤에 찍는 단체 사진", "포토테이블": "웨딩 사진으로 꾸민 테이블"};
+    $("optHead").textContent = one ? "전국 중간값" : Z.name;
+    $("optAll").style.display = one ? "none" : "";
+    $("optTable").innerHTML = D.options.map(o => "<tr><td>" + o[0] + (TIP[o[0]] ? '<small style="display:block;font-size:12px;color:var(--muted)">' + TIP[o[0]] + "</small>" : "") + '</td><td class="num hl">' + o[1 + zi] + "</td>" + (one ? "" : '<td class="num" style="color:var(--muted)">' + o[1] + "</td>") + "</tr>").join("");
   }
 
   function renderMonths() {
