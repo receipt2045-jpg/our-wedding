@@ -19,80 +19,167 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* 줄바꿈: 제목·버튼은 줄 길이를 고르게, 문단은 마지막 줄에 한두 글자만 남지 않게 */
 h1,h2,h3,h4,button,.btn,th,label,dt,.lead{text-wrap:balance}
 p,li,dd,td,.m,.s,small{text-wrap:pretty}
-
 :root{--acc:#FFF0A6;--accs:#FFFCEC;--accl:#F1DC6E;--accd:#D9B300;--acct:#3A3200;--ink:#1C1F26;--sub:#4F5563;--muted:#8B909B;--line:#EEEEEE;--red:#DC4449;--green:#1C9A57}
 *,*::before,*::after{box-sizing:border-box;border-radius:0!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:10}
-header .wrap{display:flex;justify-content:space-between;align-items:center;height:58px;gap:8px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:.05em;text-decoration:none}
-.logo i{width:20px;height:20px;background:var(--acc);border:1px solid var(--accl);display:inline-block}
-.nav{display:flex;gap:6px}
-.nav a{font-size:13px;color:var(--sub);border:1px solid var(--line);padding:6px 10px;text-decoration:none;white-space:nowrap}
-main.wrap{padding-top:28px;padding-bottom:40px}
-h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
-.lead{color:var(--sub);font-size:14px;margin:0 0 18px}
-.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}
-@media (max-width:760px){.why{grid-template-columns:1fr}}
-.why div{border:1px solid var(--line);padding:12px 14px;font-size:13px;color:var(--sub)}
-.why b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
-.lay{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
-@media (max-width:860px){.lay{grid-template-columns:1fr}}
-form h2{font-size:16px;margin:22px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
-form h2:first-child{margin-top:0;padding-top:0;border-top:0}
-label.l{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.hero{background:var(--accs);border-bottom:1px solid var(--accl)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-top:48px;padding-bottom:48px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--acct);border:1px solid var(--accd);padding:3px 9px;margin-bottom:14px;background:#fff}
+.hero h1{font-size:34px;line-height:1.3;margin:0 0 12px;letter-spacing:-.8px}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--acc) 58%)}
+.hero .lead{color:var(--sub);font-size:15px;margin:0 0 22px;max-width:30em}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.cta a{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700;font-size:15px;padding:12px 20px;border:1px solid var(--ink)}
+.cta a.y{background:var(--ink);color:#fff}
+.cta a.w{background:#fff}
+.mock{background:#fff;border:1px solid #E3E1D5;padding:14px;max-width:360px;justify-self:end;width:100%}
+.mock .bar{display:flex;gap:5px;margin-bottom:12px}.mock .bar i{width:7px;height:7px;background:#E3E1D5;display:block}
+.mh{border:1px solid var(--line);padding:10px 12px;margin-bottom:10px}
+.mh b{display:block;font-size:13px}.mh span{display:block;height:7px;background:#F1F1EE;margin-top:7px;width:70%}.mh span+span{width:45%}
+.mad{border:1.5px solid var(--accd);background:var(--accs);padding:11px 12px;margin-bottom:10px;position:relative}
+.mad small{font-size:10px;letter-spacing:.1em;color:var(--acct);border:1px solid var(--accl);background:#fff;padding:0 5px;margin-right:6px}
+.mad b{font-size:13px}.mad p{margin:5px 0 0;font-size:12px;color:var(--sub)}
+.mad:after{content:"이 자리";position:absolute;right:-1px;top:-11px;font-size:11px;font-weight:700;background:var(--accd);color:#fff;padding:1px 7px}
+main.wrap{padding-top:8px;padding-bottom:48px}
+section.sec{padding:40px 0 4px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
+.sh h2{font-size:21px;margin:0;letter-spacing:-.4px}
+.sh span{font-size:13px;color:var(--muted)}
+.spots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spot{border:1px solid var(--line);padding:14px}
+.spot .pic{height:86px;background:#FAFAF8;border:1px solid var(--line);padding:9px;display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.spot .pic i{display:block;height:9px;background:#ECECE8}
+.spot .pic i.a{height:16px;background:var(--acc);border:1px solid var(--accd)}
+.spot .pic.g2x{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.spot .pic.g2x i{height:auto}.spot .pic.g2x i.a{grid-column:1/-1;height:14px}
+.spot b{display:block;font-size:15px;margin-bottom:3px}
+.spot p{margin:0;font-size:13px;color:var(--sub)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line)}
+.steps>div{padding:16px 16px 18px;border-right:1px solid var(--line)}
+.steps>div:last-child{border-right:0}
+.steps em{font-style:normal;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;background:var(--acc);font-weight:800;font-size:13px;margin-bottom:8px}
+.steps b{display:block;font-size:15px}
+.steps p{margin:3px 0 0;font-size:13px;color:var(--sub)}
+.lay{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start}
+.card{border:1px solid var(--line);padding:20px 22px 22px;margin-bottom:14px}
+.card h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 2px}
+.card h3 em{font-style:normal;display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-size:12px;font-weight:800}
+.card h3 small{font-size:12px;font-weight:400;color:var(--muted)}
+label.l{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 label.l .mut{font-weight:400;font-size:12px;color:var(--muted)}
 .req:after{content:" *";color:var(--red)}
-input[type=text],input[type=tel],input[type=email],input[type=url],input[type=date],select,textarea{width:100%;border:1px solid #DAD9D2;padding:10px 12px;font-size:16px;background:#fff}
-textarea{min-height:80px;resize:vertical}
+input[type=text],input[type=tel],input[type=email],input[type=url],input[type=date],select,textarea{width:100%;border:1px solid #DAD9D2;padding:11px 12px;font-size:16px;background:#fff;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accd);outline-offset:-1px}
+textarea{min-height:84px;resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-@media (max-width:520px){.g2{grid-template-columns:1fr}}
-.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line)}
-.seg label{flex:1;min-width:110px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;font-size:14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #DAD9D2}
+.seg label{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;font-size:14px;cursor:pointer;border-right:1px solid #DAD9D2;text-align:center}
 .seg label:last-child{border-right:0}
-.seg input{margin:0}
+.seg input{margin:0;accent-color:var(--ink)}
 .seg label:has(input:checked){background:var(--acc);font-weight:700}
-.agree{border:1px solid var(--line);background:#FAFAF7;padding:12px 14px;font-size:13px;color:var(--sub);margin-top:18px}
-.agree table{border-collapse:collapse;width:100%;margin:6px 0}
-.agree td{border:1px solid var(--line);padding:5px 8px;background:#fff;vertical-align:top}
-.agree td:first-child{width:90px;color:var(--muted)}
-.agree label{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ink);font-size:14px;cursor:pointer;margin-top:6px}
-.agree input{width:18px;height:18px;margin:0}
-.btn{display:block;width:100%;border:0;background:var(--acc);padding:14px;font-size:16px;font-weight:800;margin-top:16px;cursor:pointer;color:var(--acct)}
+.agree{border:1px solid var(--line);background:#FAFAF7;padding:14px 16px;font-size:13px;color:var(--sub);margin-top:4px}
+.agree table{border-collapse:collapse;width:100%;margin:8px 0}
+.agree td{border:1px solid var(--line);padding:6px 9px;background:#fff;vertical-align:top}
+.agree td:first-child{width:84px;color:var(--muted)}
+.agree label{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ink);font-size:15px;cursor:pointer;margin-top:10px}
+.agree input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.btn{display:block;width:100%;border:0;background:var(--ink);color:#fff;padding:16px;font-size:16px;font-weight:800;margin-top:14px;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
 .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .prev{position:sticky;top:76px}
-.prev .t{font-size:13px;color:var(--muted);margin-bottom:8px}
-.done{border:1px solid var(--accl);background:var(--accs);padding:28px 20px;text-align:center}
-.done b{font-size:20px;display:block;margin-bottom:6px}
+.pvbox{border:1px dashed #D9D9D6;background:#FAFAF8;padding:16px}
+.pvbox .t{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between}
+.pvbox .t span{font-weight:400;color:var(--muted)}
+.pvbox .note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.mail{border:1px solid var(--line);padding:14px 16px;margin-top:14px;font-size:13px;color:var(--sub)}
+.mail a{font-weight:700;color:var(--ink)}
+#mprev{display:none}
+.done{border:1px solid var(--accl);background:var(--accs);padding:36px 20px;text-align:center}
+.done b{font-size:21px;display:block;margin-bottom:8px}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color:var(--muted);line-height:1.7}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;gap:26px;padding-top:30px;padding-bottom:30px}
+  .mock{justify-self:stretch;max-width:none}
+  .spots{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}.steps>div:nth-child(2){border-right:0}.steps>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .lay{grid-template-columns:1fr}
+  .lay>.prev{display:none}
+  #mprev{display:block;margin-top:16px}
+}
+@media (max-width:560px){
+  .hero h1{font-size:26px}
+  .hero .lead{font-size:14px}
+  .cta a{flex:1 1 100%;padding:14px}
+  section.sec{padding-top:32px}
+  .sh{flex-direction:column;gap:2px}
+  .sh h2{font-size:19px}
+  .spots{grid-template-columns:1fr}
+  .spot{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px}
+  .spot .pic{height:70px;margin:0}
+  .steps{grid-template-columns:1fr}
+  .steps>div{border-right:0!important;border-bottom:1px solid var(--line);display:grid;grid-template-columns:34px 1fr;align-items:start;padding:13px 14px}
+  .steps>div:last-child{border-bottom:0}
+  .steps em{margin:0}
+  .card{padding:16px 14px 18px;margin-left:-4px;margin-right:-4px}
+  .g2{grid-template-columns:1fr}
+  .seg{grid-template-columns:1fr 1fr}
+  .seg label:nth-child(2){border-right:0}
+  .seg label:nth-child(-n+2){border-bottom:1px solid #DAD9D2}
+}
 </style>
 </head>
 <body>
 <div id="ownav" data-tab=""></div><script src="nav.js"></script>
 
-<main class="wrap">
-  <h1>광고·제휴 신청</h1>
-  <p class="lead">OUR WEDDING을 쓰는 예비부부에게 혜택을 소개하고 싶은 업체라면 여기서 바로 신청하세요. 검토한 뒤 연락드리고, 확정되면 혜택이 사이트에 올라가요.</p>
-  <div class="why">
-    <div><b>준비하는 순간에 보여요</b>가계부 예산·할일에서 그 항목을 준비할 때 혜택이 옆에 떠요.</div>
-    <div><b>지역·분야별로 찾아와요</b>웨딩홀 리스트, 스드메 견적, 혜택 모아 보기에서 바로 연결돼요.</div>
-    <div><b>클릭 수를 알려 드려요</b>혜택이 몇 번 눌렸는지 숫자로 정리해 드려요.</div>
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="tag">[AD] CONTACT</span>
+    <h1>결혼 준비하는 화면 안에<br><em>업체를 소개해 보세요</em></h1>
+    <p class="lead">OUR WEDDING은 예비부부가 웨딩홀을 고르고 예산을 짜는 곳이에요. 혜택이 그 화면 사이에 함께 보여요. 신청서를 보내 주시면 검토한 뒤 연락드려요.</p>
+    <div class="cta"><a class="y" href="#apply">신청서 쓰기 ↓</a><a class="w" href="mailto:receipt2045@gmail.com?subject=%5BOUR%20WEDDING%5D%20%EA%B4%91%EA%B3%A0%20%EB%AC%B8%EC%9D%98">메일로 문의</a></div>
   </div>
+  <div class="mock" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="mh"><b>웨딩홀 A</b><span></span><span></span></div>
+    <div class="mad"><small>광고</small><b>업체 이름</b><p>예비부부 혜택 한 줄이 여기 보여요</p></div>
+    <div class="mh"><b>웨딩홀 B</b><span></span><span></span></div>
+  </div>
+</div></div>
 
-  <div class="lay">
+<main class="wrap">
+  <section class="sec">
+    <div class="sh"><h2>광고가 보이는 곳</h2><span>모든 광고에는 「광고」 표시가 붙어요</span></div>
+    <div class="spots">
+      <div class="spot"><div class="pic"><i style="width:60%"></i><i class="a"></i><i></i><i style="width:80%"></i></div><div><b>첫 화면</b><p>들어오자마자 보이는 돈 아끼는 방법 카드 아래</p></div></div>
+      <div class="spot"><div class="pic g2x"><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i></div><div><b>웨딩홀 목록</b><p>웨딩홀 카드 여섯 개마다 한 자리</p></div></div>
+      <div class="spot"><div class="pic"><i></i><i style="width:70%"></i><i class="a"></i><i></i><i style="width:55%"></i></div><div><b>결혼 준비 가이드</b><p>가이드 글 목록 사이</p></div></div>
+      <div class="spot"><div class="pic"><i style="width:40%"></i><i></i><i></i><i class="a" style="width:70%"></i></div><div><b>가계부·혜택 모아 보기</b><p>그 항목을 준비할 때 예산·할 일 옆에</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sh"><h2>진행 순서</h2><span>보통 일주일 안에 올라가요</span></div>
+    <div class="steps">
+      <div><em>1</em><div><b>신청서 보내기</b><p>아래 양식에 업체와 혜택을 적어 주세요</p></div></div>
+      <div><em>2</em><div><b>검토하고 연락</b><p>3일 안에 적어 주신 연락처로 연락드려요</p></div></div>
+      <div><em>3</em><div><b>사이트에 게시</b><p>문구와 사진을 함께 다듬어서 올려요</p></div></div>
+      <div><em>4</em><div><b>클릭 수 공유</b><p>혜택이 몇 번 눌렸는지 숫자로 알려 드려요</p></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="apply">
+    <div class="sh"><h2>신청서</h2><span>* 표시는 꼭 적어 주세요</span></div>
+    <div class="lay">
     <div>
       <form id="f" novalidate>
-        <h2>업체 정보</h2>
+        <div class="card"><h3><em>1</em>업체 정보</h3>
         <div class="g2">
           <div><label class="l req" for="company">업체 이름</label><input type="text" id="company" maxlength="100" autocomplete="organization"></div>
           <div><label class="l req" for="category">분야</label><select id="category"></select></div>
@@ -100,16 +187,16 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
         <div class="g2">
           <div><label class="l" for="region">지역 <span class="mut">예: 전국, 서울 강남</span></label><input type="text" id="region" maxlength="40"></div>
           <div><label class="l" for="url">홈페이지·예약 링크</label><input type="url" id="url" maxlength="300" placeholder="https://"></div>
-        </div>
+        </div></div>
 
-        <h2>담당자 연락처 <span style="font-size:12px;font-weight:400;color:var(--muted)">전화·이메일 중 하나는 꼭</span></h2>
+        <div class="card"><h3><em>2</em>담당자 연락처 <small>전화·이메일 중 하나는 꼭</small></h3>
         <div class="g2">
           <div><label class="l req" for="contact_name">담당자 이름</label><input type="text" id="contact_name" maxlength="50" autocomplete="name"></div>
           <div><label class="l" for="phone">전화</label><input type="tel" id="phone" maxlength="30" autocomplete="tel" placeholder="010-0000-0000"></div>
         </div>
-        <label class="l" for="email">이메일</label><input type="email" id="email" maxlength="100" autocomplete="email">
+        <label class="l" for="email">이메일</label><input type="email" id="email" maxlength="100" autocomplete="email"></div>
 
-        <h2>예비부부에게 줄 혜택</h2>
+        <div class="card"><h3><em>3</em>예비부부에게 줄 혜택</h3>
         <label class="l req" for="offer">혜택 한 줄 <span class="mut">카드에 크게 보여요 · 60자</span></label><input type="text" id="offer" maxlength="60" placeholder="예: 식대 1인 3천원 할인, 원본 무료 제공">
         <label class="l" for="cond">조건 <span class="mut">대상·최소 금액·중복 여부 등</span></label><textarea id="cond" maxlength="300" placeholder="예: 2027년 상반기 예식, 다른 할인과 중복 안 됨"></textarea>
         <div class="g2">
@@ -125,6 +212,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
         </div>
         <div id="codeBox" hidden><label class="l" for="code">쿠폰 코드</label><input type="text" id="code" maxlength="40" placeholder="예: OURWED10"></div>
         <label class="l" for="detail">그 밖에 하고 싶은 말 <span class="mut">광고 기간·예산 등</span></label><textarea id="detail" maxlength="2000"></textarea>
+        <div id="mprev"></div></div>
         <div class="hp" aria-hidden="true"><label>웹사이트<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
         <div class="agree">
@@ -137,14 +225,16 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:13px;color
           동의하지 않으면 신청할 수 없어요. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 보세요.
           <label><input type="checkbox" id="agree"> 위 내용에 동의해요</label>
         </div>
-        <button class="btn" type="submit" id="send">제휴 신청하기</button>
+        <button class="btn" type="submit" id="send">신청서 보내기</button>
         <div class="err" id="err"></div>
       </form>
-      <div class="done" id="done" hidden><b>신청을 받았어요</b>검토한 뒤 적어 주신 연락처로 연락드릴게요. 보통 3일 안에 연락드려요.<br><br><a href="perks.html">지금 올라간 혜택 보기 ›</a></div>
+      <div class="done" id="done" hidden><b>신청서를 받았어요</b>검토한 뒤 적어 주신 연락처로 3일 안에 연락드릴게요.<br><br><a href="perks.html">지금 올라간 혜택 보기 ›</a></div>
     </div>
-    <div class="prev"><div class="t">이렇게 보여요 (미리보기)</div><div id="prev"></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px">카드에는 법에 따라 '광고' 표시가 붙어요. 내용은 검토하면서 다듬을 수 있어요.</p></div>
-  </div>
+    <div class="prev"><div class="pvbox" id="pvbox"><div class="t">미리보기<span>적는 대로 바뀌어요</span></div><div id="prev"></div>
+      <p class="note">카드에는 법에 따라 「광고」 표시가 붙어요. 문구는 검토하면서 함께 다듬어요.</p></div>
+      <div class="mail">양식이 번거로우면 메일로 보내 주셔도 돼요.<br><a href="mailto:receipt2045@gmail.com?subject=%5BOUR%20WEDDING%5D%20%EA%B4%91%EA%B3%A0%20%EB%AC%B8%EC%9D%98">receipt2045@gmail.com</a></div></div>
+    </div>
+  </section>
 </main>
 <footer><div class="wrap">© OUR WEDDING · <a href="perks.html">혜택</a> · <a href="privacy.html">개인정보처리방침</a><br>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div></footer>
 
@@ -161,6 +251,9 @@ function preview(){
   $("prev").innerHTML=PERKS.card(p,"preview");
 }
 document.addEventListener("input",preview);document.addEventListener("change",preview);preview();
+const mq=matchMedia("(max-width:860px)"),pv=$("pvbox"),pvHome=pv.parentNode;
+function placePrev(){if(mq.matches){if(pv.parentNode!==$("mprev"))$("mprev").appendChild(pv)}else if(pv.parentNode!==pvHome)pvHome.insertBefore(pv,pvHome.firstChild)}
+placePrev();mq.addEventListener("change",placePrev);
 $("prev").addEventListener("click",e=>{e.preventDefault();e.stopPropagation()},true);
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();const err=$("err");err.textContent="";
@@ -178,8 +271,8 @@ $("f").addEventListener("submit",async e=>{
   try{
     const C=window.OW_CONF;const r=await fetch(C.supabaseUrl+"/rest/v1/partner_inquiries",{method:"POST",headers:{apikey:C.supabaseKey,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(row)});
     if(!r.ok)throw new Error(await r.text());
-    $("f").hidden=true;$("done").hidden=false;window.scrollTo(0,0);
-  }catch(x){err.textContent="보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";$("send").disabled=false;$("send").textContent="제휴 신청하기"}
+    $("f").hidden=true;$("done").hidden=false;$("apply").scrollIntoView();
+  }catch(x){err.textContent="보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";$("send").disabled=false;$("send").textContent="신청서 보내기"}
 });
 </script>
 <script src="count.js" defer></script>
