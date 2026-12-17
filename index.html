@@ -43,6 +43,11 @@ h1{font-size:42px;letter-spacing:-1.4px;line-height:1.25;margin:0}
 h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--acc) 58%)}
 @media (max-width:560px){h1{font-size:28px;letter-spacing:-.8px}}
 .hero .sub{font-size:16px;color:var(--sub);margin:10px 0 22px}
+.cnt{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;font-size:14px;color:var(--sub)}
+.cnt span{display:inline-flex;align-items:center;gap:6px}
+.cnt span::before{content:"";width:8px;height:8px;background:var(--accl)}
+.cnt b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.cnt{font-size:13px;margin-top:10px}}
 @media (max-width:560px){.hero .sub{font-size:14px;margin:6px 0 14px}}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
@@ -111,6 +116,7 @@ footer a{color:var(--sub)}
   <div class="hero">
     <div>
       <h1>결혼 준비,<br><em>이것부터 시작하세요</em></h1>
+      <p class="cnt" id="cnt" hidden></p>
       <p class="sub">처음이면 1번부터 차례로요</p>
       <div class="tiles" id="tiles"></div>
     </div>
@@ -118,7 +124,7 @@ footer a{color:var(--sub)}
   </div>
 
   <div class="sec">
-    <div class="hd"><h2>알고 시작하면 덜 헤매요</h2><div class="arr"><button id="pv" aria-label="이전 카드"></button><button id="nx" aria-label="다음 카드"></button></div><span class="hint">옆으로 밀어 보세요 →</span></div>
+    <div class="hd"><h2 id="savehd">결혼 준비 돈 아끼는 방법</h2><div class="arr"><button id="pv" aria-label="이전 카드"></button><button id="nx" aria-label="다음 카드"></button></div><span class="hint">옆으로 밀어 보세요 →</span></div>
     <div class="car" id="car"></div>
     <div class="dots" id="dots"></div>
   </div>
@@ -147,14 +153,19 @@ footer a{color:var(--sub)}
   ];
   document.getElementById("tiles").innerHTML = TILES.map(([i, b, s, u]) => `<a class="tile" href="${u}"><span class="bx">${ic(i)}</span><b>${b}</b><span>${s}</span></a>`).join("");
 
+  // 돈 아끼는 방법 — 가이드 원고(board_posts g숫자)의 실제 말과 숫자
   const CARDS = [
-    {k:["won","예산"], big:`${total}<small>만원</small>`, p:"신혼집 빼고 전국 평균이에요. 서울이면 더 올라가요", go:"우리 지역은 얼마", u:"cost.html", y:true},
-    {k:["hall","웨딩홀"], one:"“날 잡았어?”<br>제일 먼저 듣는 말", p:"인기 홀은 투어 예약도 전화 수십 통이래요", go:"웨딩홀부터인 이유", u:"board.html?s=g8"},
-    {k:["utensils","하객"], one:"드레스는 아무도 기억 못 해요", p:"밥 맛이랑 주차는 몇 년 가요", go:"후기로 홀 거르기", u:"halls.html"},
-    {k:["users","보증 인원"], one:"250명 잡고 230명 오면", p:"안 온 20명 밥값 120만원은 그냥 나가요", go:"하객 수 계산", u:"app.html?go=guest"},
-    {k:["mail","청첩장"], one:"종이 청첩장, 많이 뽑지 마세요", p:"보증 인원만큼이면 얼추 맞아요. 남은 건 다 버려요", go:"청첩장 글 보기", u:"board.html?s=g24"},
-    {k:["wallet","가계부"], one:"계약금·잔금, 언제 얼마 나가는지", p:"적어 두면 달마다 필요한 돈이 나와요", go:"가계부 쓰기", u:"app.html?go=exp"},
+    {k:["camera","스튜디오 추가금"], big:`86<small>만원</small>`, p:"원본비·수정비·헬퍼비, 꼭 붙는 것만 합친 평균이에요. 계약 전에 추가금까지 물어보세요", go:"스드메 견적 비교", u:"app.html?go=sdm", y:true},
+    {k:["users","하객 수"], one:"250명 잡고 230명 오면", p:"안 온 20명 밥값 120만원은 그냥 나가요. 하객 명단부터 적어 보세요", go:"하객 수 계산", u:"app.html?go=guest"},
+    {k:["hall","웨딩홀 견적"], one:"견적 공유 받고 상담 가세요", p:"‘○○웨딩홀 견적공유’로 찾아보면 내가 받은 조건이 좋은지 바로 보여요", go:"웨딩홀 구하는 순서", u:"board.html?s=g34"},
+    {k:["camera","촬영"], one:"스튜디오 촬영, 꼭 안 해도 돼요", p:"드메 패키지만 하고 2시간짜리 세미 촬영으로 바꾸니 많이 아꼈어요", go:"촬영 대신 할 것", u:"board.html?s=g41"},
+    {k:["hanbok","드레스"], one:"추가금 없는 드레스만 보여 달라고 하세요", p:"가봉 가기 전에 추가금 예산부터 정하고 가요", go:"추가금 막는 법", u:"board.html?s=g45"},
+    {k:["mail","종이 청첩장"], one:"보증 인원만큼만 뽑으세요", p:"‘더 뽑으면 장당 싸다’는 말에 넘어가면 남은 건 다 버려요", go:"청첩장 몇 장", u:"board.html?s=g24"},
+    {k:["chat","모바일 청첩장"], one:"1~2만원이면 돼요", p:"종이 청첩장 업체에서 모바일 청첩장을 그냥 주는 곳도 많아요", go:"모바일 청첩장 가격", u:"board.html?s=g27"},
+    {k:["wallet","한복"], one:"한복은 지역화폐로 내세요", p:"온누리상품권 받는 집이 많아요. 80만원이면 8만원쯤 아껴요", go:"한복 할인 받는 법", u:"board.html?s=g56"},
+    {k:["sofa","가전"], one:"가전은 작년 모델로", p:"기능은 비슷한데 값은 꽤 달라요. 할인율 말고 실제로 내는 돈을 보세요", go:"가전 싸게 사는 법", u:"board.html?s=g84"},
   ];
+  document.getElementById("savehd").textContent = `결혼 준비 돈 아끼는 방법 ${CARDS.length}가지`;
   const car = document.getElementById("car");
   car.innerHTML = CARDS.map(c => `<a class="card${c.y ? " y" : ""}" href="${c.u}"><div class="k">${ic(c.k[0])}${c.k[1]}</div>${c.big ? `<div class="big">${c.big}</div>` : `<div class="one">${c.one}</div>`}<p>${c.p}</p><div class="go">${c.go} ${ic("right")}</div></a>`).join("");
   document.getElementById("dots").innerHTML = CARDS.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
@@ -177,5 +188,16 @@ footer a{color:var(--sub)}
 })();
 </script>
 <script src="count.js" defer></script>
+<script>
+// 오늘 방문자·누적 방문자 (supabase/usage.sql public_counts)
+addEventListener("load", () => (window.OWCOUNT || Promise.resolve()).then(() =>
+  fetch("https://bgcvkriygfeclidzvlfc.supabase.co/rest/v1/rpc/public_counts", { method: "POST", headers: { apikey: "sb_publishable_oqAUnDiXPGAafHvB19scWA_6NCFm1pH", "Content-Type": "application/json" }, body: "{}" })
+    .then(r => r.ok ? r.json() : null).then(c => {
+      if (!c || !c.total) return;
+      const n = x => Number(x).toLocaleString("ko-KR"), el = document.getElementById("cnt");
+      el.innerHTML = `<span>오늘 방문자 <b>${n(c.today)}</b></span><span>누적 방문자 <b>${n(c.total)}</b></span>`;
+      el.hidden = false;
+    }).catch(() => {})));
+</script>
 </body>
 </html>
