@@ -70,6 +70,16 @@ select,#q{border:1px solid var(--line);padding:8px 10px;font-size:14px;backgroun
 .h .meta{font-size:13px;color:var(--sub);margin-top:2px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
 .tag.y{background:var(--acc);border-color:var(--accl);color:var(--acct)}
+.order{font-size:14px;color:var(--sub);border:1px solid var(--line);background:#FFFCEC;padding:9px 12px;margin:0 0 12px}
+.order b{color:var(--ink);margin-right:6px}
+.one{font-size:14px;margin:10px 0 0;color:var(--ink)}
+.one span{color:var(--muted);font-size:12px;margin-right:6px}
+details.more{margin-top:10px;border-top:1px solid var(--line)}
+details.more>summary{cursor:pointer;list-style:none;padding:10px 0 2px;font-size:14px;font-weight:700;color:var(--sub)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:" ▾"}
+details.more[open]>summary::after{content:" ▴"}
+.nohint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .facts{display:grid;grid-template-columns:72px 1fr;gap:3px 8px;font-size:13px;margin:12px 0 0}
 .facts dt{color:var(--muted)}
 .facts dd{margin:0}
@@ -143,6 +153,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;font
   <h1>웨딩홀 리스트</h1>
   <p class="lead"><b>지금은 서울·경기·인천 웨딩홀만 있어요.</b> 다른 지역은 차례로 넣을게요. 하객 후기에 자주 나온 말만 짧게 모았어요. 마음에 드는 홀은 하트를 눌러 두세요. 원문은 홀마다 '출처'에 있어요.</p>
 
+  <p class="order"><b>고르는 순서</b> 지역 → 날짜 → 예산. 지역으로 먼저 좁히고, 원하는 날짜가 비었는지 홀에 묻고, 식대 × 보증 인원으로 예산을 맞춰 보세요.</p>
   <div class="filters">
     <div class="row pills" id="rg"></div>
     <div class="row">
@@ -204,19 +215,25 @@ function hexBox(h){
   if(my)list.push({name:"내 평가",vals:my.map(x=>x||0),color:H.COL[0],dash:true,fill:0});
   const svg=H.svg(list,{rings:[2,3.2,4.5],ringLabels:[],miss:lv.map(k=>k==="n"),fs:34,dots:!!my});   // 눈금 숫자는 후기 단계와 안 맞아서 뺌
   const why=w!=null&&h.rvWhy&&h.rvWhy[H.AX[w]]?`<div class="why"><b>${H.AX[w]}</b> · ${h.rvWhy[H.AX[w]].map(([s,t])=>`<span class="${s==="+"?"pl":"ck"}">${s==="+"?"좋음":"확인"}</span> ${esc(t)}`).join(" / ")}</div>`:w!=null?`<div class="why"><b>${H.AX[w]}</b> · 이 칸 이야기가 나온 후기가 없어요.</div>`:"";
-  return `<div class="rvx"><div class="hd"><b>후기 육각형</b><span>후기 ${h.sources.length}곳 요약 기준 · 참고용${lv.includes("n")?" · 회색 칸은 자료 부족이라 빼고 그렸어요":""}</span></div>
+  return `<div class="rvx"><div class="hd"><b>후기 육각형</b><span>후기 ${h.sources.length}곳 요약 기준 · 참고용</span></div>${lv.includes("n")?`<p class="nohint"><b>자료 부족</b>은 나쁘다는 뜻이 아니에요. 모은 후기에 그 이야기(${lv.map((k,i)=>k==="n"?H.AX[i]:"").filter(Boolean).join("·")})가 거의 안 나와서 판단을 못 한 거예요. 상담 때 직접 물어보세요.</p>`:""}
     <div class="bd"><svg viewBox="0 0 440 400" role="img" aria-label="${esc(h.name)} 후기 육각형">${svg}</svg>
     <div class="lvl">${H.AX.map((a,i)=>`<button data-why="${h.id}|${i}" class="${w===i?"on":""}"><span>${a}</span><span class="${lv[i]}">${H.LV[lv[i]][1]}</span></button>`).join("")}</div></div>
     ${my?`<div class="mine"><span><i style="width:12px;height:3px;background:#5B6270;display:inline-block"></i>후기 요약</span><span><i style="width:12px;border-top:2px dashed ${H.COL[0]};display:inline-block"></i>내 평가(이 기기에만 보여요)</span></div>`:""}${why}</div>`;
 }
 function card(h){
-  const f=[["보증인원",h.guarantee],["식대",h.meal],["주차",h.parking],["가는 길",h.station],["홀",h.halls]].filter(x=>x[1]);
+  const f=[["식대",h.meal],["보증인원",h.guarantee],["가는 길",h.station]].filter(x=>x[1]);
+  const f2=[["주차",h.parking],["홀",h.halls]].filter(x=>x[1]);
+  const one=(h.pros&&h.pros[0])||"";
   const photo=h.image?`<div class="ph"><a href="${esc(h.site||h.image)}" target="_blank" rel="noopener"><img src="${esc(IMG(h.image))}" alt="${esc(h.name)} 대표 사진" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.ph').remove()"></a>${h.site?`<a class="cr" href="${esc(h.site)}" target="_blank" rel="noopener">공식 홈페이지</a>`:""}</div>`:"";
   return `<article class="h" id="h-${h.id}">${photo}<div class="body">
     <div class="top"><div><h3>${esc(h.name)}</h3>${window.PERKS&&PERKS.forHall(h.name).length?`<div style="margin:4px 0 2px">${PERKS.chip(PERKS.forHall(h.name)[0],"halls")}</div>`:""}<div class="meta">${esc(h.area||"")}${h.type?` · ${esc(h.type)}`:""}</div></div><div class="r">${h.single===true?'<span class="tag y">단독홀</span>':""}<button class="hv${window.OWNAV&&OWNAV.isSaved("hall:"+h.id)?" on":""}" data-save="${h.id}" title="찜하기" aria-label="${esc(h.name)} 찜하기">${window.OWNAV?OWNAV.ic("heart"):"♡"}</button></div></div>
     ${f.length?`<dl class="facts">${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+    ${one?`<p class="one"><span>한 줄 평</span>${esc(one)}</p>`:""}
+    <details class="more"><summary>후기 자세히 · 상담 때 확인할 점</summary>
+    ${f2.length?`<dl class="facts">${f2.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
     ${hexBox(h)}
     ${(h.pros&&h.pros.length)||(h.checks&&h.checks.length)?`<div class="pc"><div class="p"><b>후기 좋은 점</b><ul>${(h.pros||[]).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>–</li>"}</ul></div><div class="c"><b>상담 때 확인할 점</b><ul>${(h.checks||[]).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>–</li>"}</ul></div></div>`:""}
+    </details>
     <div class="foot2">${h.sources&&h.sources.length?`<details class="src"><summary>출처 ${h.sources.length}개</summary><ul>${h.sources.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener nofollow">${esc(s.t||s.u)}</a></li>`).join("")}</ul></details>`:"<span></span>"}
       <a class="add" href="app.html?addhall=${encodeURIComponent(h.id)}">가계부 비교표에 넣기</a></div>
     <div class="links" style="margin-top:8px">${h.lat?`<button data-onmap="${h.id}">지도에서 보기</button>`:""}<a href="https://map.naver.com/p/search/${encodeURIComponent(h.name)}" target="_blank" rel="noopener">네이버 지도 길찾기</a>${h.site?`<a href="${esc(h.site)}" target="_blank" rel="noopener">공식 홈페이지</a>`:""}</div>
@@ -265,7 +282,7 @@ document.getElementById("type").addEventListener("change",e=>{st.type=e.target.v
 document.getElementById("good").addEventListener("change",e=>{st.good=e.target.value;draw()});
 document.getElementById("q").addEventListener("input",e=>{st.q=e.target.value;draw()});
 draw();
-// 내 것·최근 본 것에서 #h-홀번호 로 들어오면 그 홀로 내려가서 표시
+// 찜한 것·최근 본 것에서 #h-홀번호 로 들어오면 그 홀로 내려가서 표시
 (function(){const m=location.hash.match(/^#h-(.+)$/);if(!m)return;const el=document.getElementById("h-"+decodeURIComponent(m[1]));if(el){setTimeout(()=>{el.scrollIntoView({block:"start"});window.scrollBy(0,-120);el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)},50)}})();
 if(window.PERKS)PERKS.load().then(l=>{if(l.length)draw()});
 </script>

@@ -193,9 +193,10 @@ footer a{color:var(--sub)}
 addEventListener("load", () => (window.OWCOUNT || Promise.resolve()).then(() =>
   fetch("https://bgcvkriygfeclidzvlfc.supabase.co/rest/v1/rpc/public_counts", { method: "POST", headers: { apikey: "sb_publishable_oqAUnDiXPGAafHvB19scWA_6NCFm1pH", "Content-Type": "application/json" }, body: "{}" })
     .then(r => r.ok ? r.json() : null).then(c => {
-      if (!c || !c.total) return;
+      // 숫자가 작을 땐 첫 화면에 안 보여 줌 (누적 1,000명부터, 오늘 방문자는 50명부터). 정확한 숫자는 admin.html 방문자 탭
+      if (!c || !(c.total >= 1000)) return;
       const n = x => Number(x).toLocaleString("ko-KR"), el = document.getElementById("cnt");
-      el.innerHTML = `<span>오늘 방문자 <b>${n(c.today)}</b></span><span>누적 방문자 <b>${n(c.total)}</b></span>`;
+      el.innerHTML = (c.today >= 50 ? `<span>오늘 방문자 <b>${n(c.today)}</b></span>` : "") + `<span>누적 방문자 <b>${n(c.total)}</b></span>`;
       el.hidden = false;
     }).catch(() => {})));
 </script>

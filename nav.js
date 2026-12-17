@@ -33,8 +33,8 @@
     trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/>',
   };
   const ic = (n, cls) => `<svg class="owi ${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || I.book}</svg>`;
-  const TABS = [["home", "홈", "./"], ["won", "결혼 비용", "cost.html"], ["hall", "웨딩홀", "halls.html"], ["book", "가이드", "board.html"], ["user", "내 것", "mine.html"]];
-  const KEY = { home: "home", cost: "won", halls: "hall", guide: "book", mine: "user" };
+  const TABS = [["home", "홈", "./"], ["hall", "웨딩홀", "halls.html"], ["book", "가이드", "board.html"], ["heart", "찜한 것", "mine.html"]];
+  const KEY = { home: "home", cost: "book", halls: "hall", guide: "book", mine: "heart" };
 
   const css = `
 .owi{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -60,7 +60,7 @@
 @media (max-width:860px){
   .ownav .tb{display:none}
   .ownav .in{height:54px}
-  .owbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #E6E6E6;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+  .owbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #E6E6E6;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
   .owbar a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;color:#8B909B;text-decoration:none}
   .owbar a svg{width:23px;height:23px}
   .owbar a.on{color:#1C1F26;font-weight:800}
@@ -76,7 +76,7 @@
   const html = `<div class="ownav"><div class="in">
     <a class="lg" href="./"><i></i>OUR WEDDING</a>
     <nav class="tb" aria-label="메뉴">${links}</nav>
-    <div class="rt"><form action="board.html" role="search">${ic("search")}<input name="q" placeholder="궁금한 말 찾기" aria-label="가이드에서 찾기"></form>${slot && slot.dataset.me ? '<span id="me"></span>' : ""}<a class="cta" href="app.html">${ic("wallet")}내 가계부</a></div>
+    <div class="rt"><form action="board.html" role="search">${ic("search")}<input name="q" placeholder="가이드에서 찾기" aria-label="가이드에서 찾기"></form>${slot && slot.dataset.me ? '<span id="me"></span>' : ""}<a class="cta" href="app.html">${ic("wallet")}내 가계부</a></div>
   </div></div><nav class="owbar" aria-label="메뉴">${links}</nav>`;
   if (slot) slot.outerHTML = html;
 

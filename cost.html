@@ -49,6 +49,7 @@ main.wrap{padding-top:28px;padding-bottom:20px}
 h1{font-size:15px;color:var(--sub);font-weight:600;margin:0 0 14px}
 h2{font-size:19px;margin:0 0 4px;letter-spacing:-.3px}
 .lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 4px}.crumb a{color:var(--muted);text-decoration:none}.crumb a:hover{color:var(--ink);text-decoration:underline}
 .card{border:1px solid var(--line);background:#fff;padding:22px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:860px){.grid2{grid-template-columns:1fr}}
@@ -59,6 +60,13 @@ section{margin-top:40px}
 @media (max-width:480px){.headline{font-size:22px}}
 .pick{border:0;background:none;padding:0 2px;border-bottom:3px solid var(--accd);font-weight:800;font-size:inherit;letter-spacing:inherit}
 .pick::after{content:" ▾";font-size:.55em;color:var(--muted);vertical-align:middle}
+.regbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px;font-size:14px;color:var(--sub)}
+.regbar[hidden]{display:none!important}
+.regbtn{border:1px solid var(--accl);background:var(--accs);padding:6px 12px;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.regbtn b{font-weight:800}
+.regbar .mut{font-size:13px;color:var(--muted)}
+.concl{font-size:16px;margin:0 0 12px}
+.concl b.up{color:var(--red)} .concl b.dn{color:var(--green)}
 .big{font-size:56px;font-weight:800;letter-spacing:-2px;line-height:1.1;margin:10px 0 6px}
 .big small{font-size:24px;letter-spacing:-.5px;margin-left:2px}
 @media (max-width:480px){.big{font-size:46px}}
@@ -147,10 +155,13 @@ footer a{color:var(--sub)}
 <div id="ownav" data-tab="cost"></div><script src="nav.js"></script>
 
 <main class="wrap">
+  <div class="crumb"><a href="board.html">결혼 준비 가이드</a> › 결혼 비용</div>
   <h1>결혼 비용, 남들은 얼마 쓸까</h1>
   <div class="ptabs" id="ptabs" role="tablist">
-    <button data-pane="avg" role="tab">평균 비용</button><button data-pane="split" role="tab">예산 나눠 보기</button><button data-pane="hall" role="tab">예식장</button><button data-pane="month" role="tab">언제가 쌀까</button>
+    <button data-pane="avg" role="tab">평균 비용</button><button data-pane="split" role="tab">예산 나눠 보기</button><button data-pane="hall" role="tab">예식장</button><button data-pane="month" role="tab">월별 가격 비교</button>
   </div>
+
+  <div class="regbar" id="regbar"><span>지역</span><button class="regbtn" id="regBtn" type="button" aria-label="지역 바꾸기"><b id="regName">전국</b> <span aria-hidden="true">▾</span></button><span class="mut" id="regNote"></span></div>
 
   <section class="pane" data-pane="avg">
   <div class="grid2">
@@ -183,9 +194,10 @@ footer a{color:var(--sub)}
   </section>
 
   <section class="pane" data-pane="hall">
-    <p class="lead">소비자원이 모은 실제 계약의 <b>중간값</b>이에요. 딱 가운데 금액이라 아주 비싼 곳, 아주 싼 곳에 덜 흔들려요.</p>
+    <p class="lead">소비자원이 모은 실제 계약 금액의 <b>가운데 값</b>이에요. 아주 비싼 곳, 아주 싼 곳에 덜 흔들려요.</p>
     <div class="grid2">
       <div class="card">
+        <p class="concl" id="zoneConcl"></p>
         <div class="chips zonechips" id="zoneChips"></div>
         <table><tbody id="zoneTable"></tbody></table>
       </div>
@@ -198,8 +210,8 @@ footer a{color:var(--sub)}
   </section>
 
   <section class="pane" data-pane="month">
-    <p class="lead">예식 달마다 <b>결혼식장·스드메</b> 계약 금액 중간값이에요(단위 만원). 제일 싼 달은 진하게 칠했어요. 먼 달은 아직 계약이 적어서 바뀔 수 있어요.</p>
-    <div class="card"><div class="months" id="months"></div></div>
+    <p class="lead">예식 달마다 <b>결혼식장·스드메</b> 계약 금액의 가운데 값이에요(단위 만원). 제일 싼 달은 진하게 칠했어요. 먼 달은 아직 계약이 적어서 바뀔 수 있어요.</p>
+    <div class="card"><p class="concl" id="monthConcl"></p><div class="months" id="months"></div></div>
   </section>
 
   <section>
@@ -254,7 +266,7 @@ footer a{color:var(--sub)}
       $("vs").innerHTML = "전국 평균보다 " + (d >= 0 ? '<b class="up">' + fmt(d) + "만원 더</b> 들어요." : '<b class="dn">' + fmt(-d) + "만원 덜</b> 들어요.");
     }
     $("hOff").classList.toggle("on", !S.house); $("hOn").classList.toggle("on", S.house);
-    $("note").innerHTML = "<b>예식장·스드메</b>는 " + (r.id === "all" ? "전국" : r.name) + " 실제 계약 평균, <b>나머지</b>는 전국 평균" + (S.house ? "(신혼집은 " + D.houseName[r.house] + " 평균)" : "") + "이에요. 옵션·추가금은 빠져 있어요.";
+    $("note").innerHTML = "<b>예식장·스드메</b>는 " + (r.id === "all" ? "전국" : r.name) + " 실제 계약 평균, <b>나머지</b>는 전국 평균" + (S.house ? "(신혼집은 " + D.houseName[r.house] + " 평균)" : "") + "이에요. 옵션·추가금은 빠져 있어요. <b>2026년 기준</b>(예식장·스드메는 한국소비자원 참가격 2026년 8월, 나머지는 듀오 2026 보고서)이에요.";
     const max = Math.max.apply(null, list.map(x => x.v));
     $("items").innerHTML = list.map(x =>
       '<div class="item"><div class="t"><span class="n">' + x.name + '</span><span class="v">' + fmt(x.v) + '만</span></div>' +
@@ -284,9 +296,15 @@ footer a{color:var(--sub)}
     const row = (label, v, unit) => "<tr><td>" + label + '</td><td class="num hl">' + v + unit + "</td></tr>";
     $("zoneTable").innerHTML =
       row("대관료", fmt(Z.rental), "만원") + row("식대 합계", fmt(Z.meal), "만원") +
-      row("1인당 식대", Z.perMeal.toFixed(1), "만원") + row("최소 보증 인원", Z.minGuest, "명") + row("스드메 패키지", fmt(Z.sdm), "만원");
-    const one = z === "all", TIP = {"본식 원판 사진": "예식 뒤에 찍는 단체 사진", "포토테이블": "웨딩 사진으로 꾸민 테이블"};
-    $("optHead").textContent = one ? "전국 중간값" : Z.name;
+      row("1인당 식대", Z.perMeal.toFixed(1), "만원") + row('최소 보증 인원<small style="display:block;font-size:12px;color:var(--muted)">덜 와도 이만큼은 밥값을 내야 하는 인원</small>', Z.minGuest, "명") + row('스드메 패키지<small style="display:block;font-size:12px;color:var(--muted)">스튜디오 촬영·드레스·메이크업 묶음</small>', fmt(Z.sdm), "만원");
+    const one = z === "all", TIP = {"본식 원판 사진": "예식 뒤에 찍는 단체 사진", "포토테이블": "웨딩 사진으로 꾸민 테이블",
+      "축주비": "식대와 따로 받는 술(축하주) 값", "폐백 수모비": "폐백 절차를 도와주는 분(수모)께 드리는 비용",
+      "본식 도우미": "식 당일 진행·안내를 돕는 예식장 도우미", "본식 드레스 도우미": "신부 드레스·화장을 챙겨 주는 헬퍼 이모님(헬퍼비)",
+      "혼주 헤어·메이크업": "양가 부모님(혼주) 머리·화장"};
+    const hz = Z.rental + Z.meal, ha = A.rental + A.meal, pct = (hz - ha) / ha;
+    $("zoneConcl").innerHTML = one ? "전국 예식장은 대관료+식대 <b>" + fmt(ha) + "만원</b>쯤 들어요. 위에서 지역을 눌러 비교해 보세요."
+      : Z.name + " 예식장은 전국보다 " + (pct > 0.05 ? '<b class="up">비싼 편</b>' : pct < -0.05 ? '<b class="dn">싼 편</b>' : "<b>보통</b>") + "이에요 (대관료+식대 " + fmt(hz) + "만원, 전국 " + fmt(ha) + "만원).";
+    $("optHead").textContent = one ? "전국" : Z.name;
     $("optAll").style.display = one ? "none" : "";
     $("optTable").innerHTML = D.options.map(o => "<tr><td>" + o[0] + (TIP[o[0]] ? '<small style="display:block;font-size:12px;color:var(--muted)">' + TIP[o[0]] + "</small>" : "") + '</td><td class="num hl">' + o[1 + zi] + "</td>" + (one ? "" : '<td class="num" style="color:var(--muted)">' + o[1] + "</td>") + "</tr>").join("");
   }
@@ -309,7 +327,7 @@ footer a{color:var(--sub)}
 
   document.addEventListener("click", e => {
     const t = e.target;
-    if (t.closest("#pickRegion")) return openRegions();
+    if (t.closest("#pickRegion") || t.closest("#regBtn")) return openRegions();
     const rb = t.closest("[data-r]"); if (rb) { S.r = rb.dataset.r; S.zone = null; closeDlg(); renderAll(); return; }
     if (t.id === "ov") return closeDlg();
     if (t.closest("#hOff")) { S.house = false; renderTop(); return; }
@@ -324,9 +342,16 @@ footer a{color:var(--sub)}
   });
   addEventListener("keydown", e => { if (e.key === "Escape") closeDlg(); });
 
-  function renderAll() { renderTop(); renderSplit(); renderZone(); }
+  function renderReg() { const r = reg(); $("regName").textContent = r.name;
+    const k = (location.hash || "").slice(1) || "avg";
+    $("regbar").hidden = k === "avg";   // 평균 비용 탭은 제목 속 버튼으로 고름
+    $("regNote").textContent = k === "month" ? "월별 가격은 전국 기준이에요" : k === "hall" ? "예식장 표는 지역을 5개로 묶어 보여 줘요" : k === "split" ? "이 지역 평균 비율로 나눠요" : ""; }
+  window.OWCOST_REG = renderReg;
+  function renderAll() { renderTop(); renderSplit(); renderZone(); renderReg(); }
   $("srcKca").href = D.sources.kca.url; $("srcDuo").href = D.sources.duo.url; $("asKca").textContent = D.asOf.kca;
   renderAll(); renderMonths();
+  { const mn = D.months.reduce((a, b) => b[1] < a[1] ? b : a), mx = D.months.reduce((a, b) => b[1] > a[1] ? b : a), mm = m => { const [y, mo] = m[0].split("-"); return y.slice(2) + "년 " + (+mo) + "월"; };
+    $("monthConcl").innerHTML = "제일 싼 달은 <b>" + mm(mn) + "</b>(" + fmt(mn[1]) + "만원), 제일 비싼 달은 <b>" + mm(mx) + "</b>(" + fmt(mx[1]) + "만원)이에요. 차이 " + fmt(mx[1] - mn[1]) + "만원."; }
 })();
 </script>
 
@@ -336,8 +361,9 @@ footer a{color:var(--sub)}
   const show = k => { if(!panes.some(p => p.dataset.pane === k)) k = "avg";
     tabs.forEach(b => { b.classList.toggle("on", b.dataset.pane === k); b.setAttribute("aria-selected", b.dataset.pane === k); });
     panes.forEach(p => p.hidden = p.dataset.pane !== k); };
-  tabs.forEach(b => b.addEventListener("click", () => { show(b.dataset.pane); history.replaceState(null, "", location.pathname + location.search + (b.dataset.pane === "avg" ? "" : "#" + b.dataset.pane)); }));
-  show((location.hash || "").slice(1));
+  const show2 = k => { show(k); if (window.OWCOST_REG) setTimeout(OWCOST_REG, 0); };
+  tabs.forEach(b => b.addEventListener("click", () => { show(b.dataset.pane); history.replaceState(null, "", location.pathname + location.search + (b.dataset.pane === "avg" ? "" : "#" + b.dataset.pane)); if (window.OWCOST_REG) OWCOST_REG(); }));
+  show2((location.hash || "").slice(1));
 })();
 </script>
 <script src="count.js" defer></script>

@@ -398,6 +398,11 @@ sup.src.est{color:var(--acct)}
 .start input:focus,.start select:focus,.set input:focus,.set select:focus{outline:2px solid var(--accd);outline-offset:-2px}
 .set .btn.wide{margin-top:8px}
 .btn.ghost{background:#fff;border:1px solid var(--line)}
+.latebar{border:1px solid #F3C9C9;background:#FFF6F6;padding:10px 14px;margin:0 0 12px;font-size:14px}
+.latebar b{color:var(--red)} .latebar span{color:var(--muted)} .latebar p{margin:4px 0 6px;font-size:13px;color:var(--sub)}
+.unitnote{display:inline-block;border:1px solid var(--accl);background:#FFFCEC;padding:4px 10px;font-size:14px;font-weight:700;color:var(--ink);margin-top:6px}
+.terms{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.7}
+.terms b{color:var(--ink)}
 .demo{background:var(--acc2);border:1px solid var(--accl);padding:10px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .foot a,.foot .linkb{color:var(--sub);font-size:12px}
@@ -647,6 +652,7 @@ const RAW = [["결혼식", "인사", "첫인사 식사"], ["결혼식", "인사"
 const TODO = [["가장 먼저", "인사", "결혼 허락 받기", ""], ["가장 먼저", "웨딩홀", "웨딩홀 투어 예약", ""], ["가장 먼저", "웨딩홀", "홀 투어", ""], ["가장 먼저", "웨딩홀", "홀 계약", "대관료"], ["가장 먼저", "본식진행", "(홀 계약 후)스냅 계약", "스냅"], ["가장 먼저", "본식진행", "(홀 계약 후)DVD 계약", "영상"], ["가장 먼저", "본식진행", "(홀 계약 후)사회자 섭외", "사회자"], ["가장 먼저", "집", "신혼집 매물 검색", ""], ["가장 먼저", "집", "부동산 연락", ""], ["가장 먼저", "집", "신혼집 계약", "계약금"], ["D-365", "인사", "첫인사 선물 구입", "첫인사 선물"], ["D-365", "인사", "신랑집 첫인사", ""], ["D-365", "인사", "신부집 첫인사", ""], ["D-365", "스드메", "웨딩 박람회 투어", ""], ["D-365", "스드메", "플래너 알아보기", ""], ["D-365", "스드메", "스드메 계약", "패키지"], ["D-365", "예물", "웨딩링 투어", ""], ["D-365", "예물", "웨딩링 계약", "반지"], ["D-365", "집", "대출 알아보기", ""], ["D-365", "집", "인테리어 계약", "벽지"], ["D-365", "집", "잔금 치루기", "잔금"], ["D-365", "집", "기타 비용 처리", ""], ["5~6개월 전", "인사", "상견례 식당 예약", "상견례 식사"], ["5~6개월 전", "인사", "상견례 선물 구입", "상견례 선물"], ["5~6개월 전", "스드메", "드레스 투어", ""], ["5~6개월 전", "스드메", "촬영 가봉", ""], ["5~6개월 전", "스드메", "헤어변형 예약", ""], ["5~6개월 전", "스드메", "스튜디오 촬영", ""], ["5~6개월 전", "예물", "웨딩링 수령", ""], ["5~6개월 전", "관리", "다이어트", ""], ["5~6개월 전", "관리", "촬영 네일", ""], ["5~6개월 전", "신혼여행", "여행사 투어", ""], ["5~6개월 전", "신혼여행", "항공권 예약", "항공권"], ["5~6개월 전", "신혼여행", "호텔 예약", "숙소"], ["5~6개월 전", "신혼여행", "일정 짜기", ""], ["5~6개월 전", "집", "인테리어 시공", ""], ["5~6개월 전", "집", "입주 청소", ""], ["5~6개월 전", "집", "이사", ""], ["4개월 전", "인사", "청첩장 샘플 수령", ""], ["4개월 전", "인사", "청첩장 주문", "청첩장"], ["4개월 전", "인사", "모바일 청첩장 제작", ""], ["4개월 전", "스드메", "예복 투어", ""], ["4개월 전", "스드메", "예복 구매", "예복"], ["4개월 전", "스드메", "사진 셀렉 및 보정", ""], ["4개월 전", "본식진행", "축가,축사 부탁", ""], ["4개월 전", "본식진행", "가방순이", ""], ["4개월 전", "본식진행", "부케순이", ""], ["4개월 전", "혼주", "혼주 메이크업 예약", "메이크업"], ["4개월 전", "혼주", "여자 혼주 한복 가봉", "한복"], ["4개월 전", "혼주", "남자 혼주 양복 구매", "양복"], ["4개월 전", "혼주", "액세서리 구매", ""], ["2~3개월 전", "인사", "청첩장 모임", "청첩장 모임"], ["2~3개월 전", "본식진행", "축의대", ""], ["2~3개월 전", "본식진행", "웨딩카", ""], ["2~3개월 전", "예물", "예단 준비", ""], ["2~3개월 전", "예물", "예단 전달", ""], ["2~3개월 전", "관리", "피부과 관리", ""], ["2~3개월 전", "관리", "피부과 시술", ""], ["2~3개월 전", "하객", "하객 버스 대절", "교통비"], ["2~3개월 전", "하객", "버스 도우미 섭외", ""], ["D-30", "웨딩홀", "웨딩홀 뷔페 시식", ""], ["D-30", "스드메", "본식 드레스 가봉", ""], ["D-30", "스드메", "부케 주문", "부케"], ["D-30", "본식진행", "식순 정하기", ""], ["D-30", "본식진행", "배경음악 선정", ""], ["D-30", "본식진행", "식전 영상 제작", ""], ["D-30", "예물", "이바지 음식 예약", ""], ["D-30", "관리", "미용실 가기", ""], ["D-30", "하객", "버스 도시락 주문", ""], ["D-30", "신혼여행", "환전하기", ""], ["D-7", "웨딩홀", "웨딩홀 최종 점검", ""], ["D-7", "웨딩홀", "웨딩홀에 파일 전달", ""], ["D-7", "스드메", "부케 예약 확인", ""], ["D-7", "스드메", "드레스샵 예약 확인", ""], ["D-7", "스드메", "메이크업샵 예약 확인", ""], ["D-7", "본식진행", "헬퍼비 준비", "헬퍼비"], ["D-7", "본식진행", "사례비 준비", ""], ["D-7", "본식진행", "스냅, DVD 예약 확인", ""], ["D-7", "혼주", "혼주 한복 수령", ""], ["D-7", "관리", "본식 네일 받기", ""], ["D-7", "신혼여행", "짐싸기", ""], ["D-1", "본식진행", "행진 연습", ""], ["본식 후", "웨딩홀", "예식 비용 정산", "식대"], ["본식 후", "하객", "감사 인사 전하기", ""], ["본식 후", "하객", "회사 답례품 주문", "답례품"], ["입주 전", "가전", "TV", ""], ["입주 전", "가전", "에어컨", ""], ["입주 전", "가전", "냉장고", ""], ["입주 전", "가전", "식기세척기", ""], ["입주 전", "가전", "밥솥", ""], ["입주 전", "가전", "정수기", ""], ["입주 전", "가전", "세탁기", ""], ["입주 전", "가전", "건조기", ""], ["입주 전", "가전", "청소기", ""], ["입주 전", "가전", "공기청정기", ""], ["입주 전", "가구", "소파", ""], ["입주 전", "가구", "거실장 or 소파테이블", ""], ["입주 전", "가구", "식탁", ""], ["입주 전", "가구", "매트리스", ""], ["입주 전", "가구", "프레임", ""], ["입주 전", "가구", "서랍", ""], ["입주 전", "가구", "책상,의자", ""], ["입주 전", "생활용품", "러그", ""], ["입주 전", "생활용품", "식기", ""], ["입주 전", "생활용품", "식기 건조대", ""], ["입주 전", "생활용품", "이불", ""], ["입주 전", "생활용품", "옷걸이", ""], ["입주 전", "생활용품", "쓰레기통", ""], ["입주 전", "생활용품", "분리수거함", ""], ["입주 전", "인테리어", "도배", ""], ["입주 전", "인테리어", "장판", ""], ["입주 전", "인테리어", "싱크대", ""], ["입주 전", "인테리어", "화장실", ""], ["입주 전", "인테리어", "샤시", ""], ["입주 전", "인테리어", "조명", ""], ["입주 전", "인테리어", "콘센트", ""], ["입주 전", "인테리어", "타일", ""], ["입주 전", "인테리어", "중문", ""], ["입주 전", "인테리어", "필름", ""], ["입주 전", "인테리어", "몰딩", ""]];  // [단계, 분야, 할 일, 연결 소분류]
 const PAY = ["예랑 카드","예랑 현금","예랑 상품권","예신 카드","예신 현금","예신 상품권","공동 계좌"];
 const BIGS = ["결혼식","신혼여행","혼수","신혼집"];
+const STAGE_L = {"D-365":"1년 전","D-30":"한 달 전","D-7":"일주일 전","D-1":"하루 전"}, stL = s => STAGE_L[s] || s;
 const STAGES = ["가장 먼저","D-365","5~6개월 전","4개월 전","2~3개월 전","D-30","D-7","D-1","본식 후","입주 전"];
 // 제휴 링크: 제휴 가입 후 {항목: "문구"} 로 채우면 예산·할일 화면에 나타남
 const AFF = {}, TODO_AFF = {};
@@ -839,7 +845,7 @@ function vHome(){
   const pmax=Math.max(1,...payv.map(x=>x[1]));
   const ddOf=d=>{const n=Math.round((new Date(d)-TODAY)/864e5);return n>0?`D-${n}`:n===0?"오늘":`${-n}일 지남`};
   return `
-  <div class="ph"><h1>${names()}의 결혼 준비</h1><p>${wedText()} · <b>${ddText()}</b> · 지금은 <b>${st}</b> 단계예요${P.wed?"":' · <button class="linkb" data-go="set">예식일 적기</button>'}</p></div>
+  <div class="ph"><h1>${names()}의 결혼 준비</h1><p>${wedText()} · <b>${ddText()}</b> · 지금은 <b>${stL(st)}</b> 단계예요${P.wed?"":' · <button class="linkb" data-go="set">예식일 적기</button>'}</p></div>
   ${!CL.id&&SB?`<div class="lgbar"><div><b>배우자와 같이 쓰려면 로그인하세요</b><p>둘이 한 가계부에 같이 적고, 폰·PC 어디서든 이어서 봐요. 지금 적은 건 그대로 옮겨져요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
 
   <div class="grid g4">
@@ -871,7 +877,7 @@ function vHome(){
   <div class="grid g3 mt">
     <div class="card">
       <h2>지금 할 일 <button class="more" data-go="todo">할일 탭 ›</button></h2>
-      ${todo.length?`<div class="todo">${todo.map(t=>`<div class="it"><button class="cb" data-act="todo" data-t="${esc(t[2])}"></button><div class="tx"><span>${t[2]}</span><small>${t[0]} · ${t[1]}${(()=>{const m=moneyOf(t);if(!m||!cat(m))return"";const b=MY[m]||0,u=paid(m)+plan(m);return ` · ${m} ${man(u)}${b?" / "+man(b):""}`})()}</small></div></div>`).join("")}</div>`:'<p class="empty">지금 단계 할 일을 다 끝냈어요.</p>'}
+      ${todo.length?`<div class="todo">${todo.map(t=>`<div class="it"><button class="cb" data-act="todo" data-t="${esc(t[2])}"></button><div class="tx"><span>${t[2]}</span><small>${stL(t[0])} · ${t[1]}${(()=>{const m=moneyOf(t);if(!m||!cat(m))return"";const b=MY[m]||0,u=paid(m)+plan(m);return ` · ${m} ${man(u)}${b?" / "+man(b):""}`})()}</small></div></div>`).join("")}</div>`:'<p class="empty">지금 단계 할 일을 다 끝냈어요.</p>'}
     </div>
     <div class="card">
       <h2>하객 <button class="more" data-go="guest">하객 탭 ›</button></h2>
@@ -907,13 +913,15 @@ function vHome(){
 /* ================= 화면: 시작 ================= */
 const regionOpts=()=>R.regions.map(r=>`<option value="${r.id}" ${r.id===P.region?"selected":""}>${r.name}</option>`).join("");
 function vStart(){
-  return `<div class="ph"><h1>우리 결혼 가계부를 시작해요</h1><p>회원가입 없이 바로 써요. 적은 내용은 <b>이 브라우저에만</b> 저장돼요.</p></div>
+  return `<div class="ph"><h1>우리 결혼 가계부를 시작해요</h1><p style="font-size:17px">혼자 쓸 땐 <b>로그인 없이</b> 바로 써요. 배우자와 <b>같이 쓸 때만</b> 로그인하면 돼요.</p><p class="mut" style="font-size:13px">로그인 전에는 적은 내용이 이 브라우저에만 저장돼요.</p></div>
   <div class="card start" style="max-width:560px">
-    <label>예식일 <span class="mut">아직 몰라도 괜찮아요</span></label>${wedPick("stW")}
-    <label>결혼식 지역 <span class="mut">예산 탭의 남들 평균을 이 지역 기준으로 보여줘요</span></label><select id="stR">${regionOpts()}</select>
-    <div class="grid g2"><div><label>예신 호칭</label><input id="stB" placeholder="예신" value="${esc(P.bride)}"></div><div><label>예랑 호칭</label><input id="stG" placeholder="예랑" value="${esc(P.groom)}"></div></div>
-    <button class="btn wide" data-act="start" style="margin-top:20px">시작하기</button>
+    <label>예식일 <span class="mut">선택 · 아직 몰라도 괜찮아요</span></label>${wedPick("stW")}
+    <label>결혼식 지역 <span class="mut">선택 · 예산 탭의 남들 평균을 이 지역 기준으로 보여줘요</span></label><select id="stR">${regionOpts()}</select>
+    <div class="grid g2"><div><label>예신 호칭 <span class="mut">예비 신부 · 선택</span></label><input id="stB" placeholder="예신" value="${esc(P.bride)}"></div><div><label>예랑 호칭 <span class="mut">예비 신랑 · 선택</span></label><input id="stG" placeholder="예랑" value="${esc(P.groom)}"></div></div>
+    <p class="mut" style="font-size:12px;margin:6px 0 0">호칭은 화면에 보일 이름이에요. 비워 두면 '예신'·'예랑'으로 나와요.</p>
+    <button class="btn wide" data-act="start" style="margin-top:20px">시작하기 <span class="tag y" style="margin-left:6px">추천</span></button>
     <button class="btn wide ghost" data-act="demo" style="margin-top:8px">예시 가계부로 먼저 둘러보기</button>
+    <p class="mut" style="font-size:12px;margin:6px 0 0">처음이면 <b>시작하기</b>가 좋아요. 예시는 숫자가 다 채워진 화면을 구경만 하는 곳이에요.</p>
     <p class="mut" style="font-size:13px;margin:14px 0 0">예산 항목 ${BASE_CATS.length}개와 할 일 ${TODO.length}개가 미리 들어 있어요. 금액만 채우면 돼요.</p>
   </div>${foot()}`;
 }
@@ -926,19 +934,21 @@ function vSet(){
     <div class="card set"><h2>결혼 정보</h2>
       <label>예식일</label>${wedPick("setW")}
       <label>결혼식 지역 <span class="mut">남들 평균 기준</span></label><select data-pf="region">${regionOpts()}</select>
-      <label>예신 호칭</label><input data-pf="bride" value="${esc(P.bride)}" placeholder="예신">
-      <label>예랑 호칭</label><input data-pf="groom" value="${esc(P.groom)}" placeholder="예랑">
+      <label>예신 호칭 <span class="mut">예비 신부 · 선택</span></label><input data-pf="bride" value="${esc(P.bride)}" placeholder="예신">
+      <label>예랑 호칭 <span class="mut">예비 신랑 · 선택</span></label><input data-pf="groom" value="${esc(P.groom)}" placeholder="예랑">
     </div>
     ${acctCard()}
     <div class="card set"><h2>백업 · 옮기기</h2>
       <p class="mut" style="font-size:14px;margin:0 0 6px">${storeOK?`자동 저장 중이에요.${last?` 마지막 저장 ${last.toLocaleString("ko-KR")}`:""}`:'<span class="red">이 브라우저에서는 자동 저장이 안 돼요. 꼭 백업 파일을 받아 두세요.</span>'}</p>
       <button class="btn wide" data-act="backup">백업 파일 내려받기</button>
       <button class="btn wide ghost" data-act="restore">백업 파일 불러오기</button><input type="file" id="restoreFile" accept=".json,application/json" hidden>
-      <p class="mut" style="font-size:13px">다른 폰·PC에서 이어 쓰거나 예랑·예신이 같이 보려면 백업 파일을 보내서 불러오면 돼요. 불러오면 지금 기록은 백업 내용으로 바뀌어요.</p>
+      <p style="font-size:14px;margin:10px 0 4px">배우자와 <b>같이 쓰려면</b> → 옆의 <b>로그인</b><br>기록을 다른 폰·PC로 <b>옮기기만</b> 하려면 → <b>백업 파일</b></p>
+      <p class="mut" style="font-size:13px">백업 파일을 불러오면 지금 기록은 백업 내용으로 바뀌어요.</p>
       <h2 class="mt">엑셀로 내보내기</h2>
       <div class="chips"><button data-act="csv" data-v="exp">지출 내역</button><button data-act="csv" data-v="budget">예산</button><button data-act="csv" data-v="guest">하객</button></div>
       <h2 class="mt">처음부터 다시</h2>
-      <button class="btn wide ghost" data-act="wipe" style="color:var(--red)">모든 기록 지우기</button>
+      <button class="btn wide" data-act="wipe" style="background:var(--red);border-color:var(--red);color:#fff">모든 기록 지우기</button>
+      <p class="mut" style="font-size:12px;margin:4px 0 0">누르면 두 번 확인해요. 지운 기록은 백업 파일이 없으면 되돌릴 수 없어요.</p>
       <p id="setMsg" class="hint"></p>
     </div>
   </div>${foot()}`;
@@ -985,7 +995,7 @@ function vBudget(){
   });
   const tb=sum(cs,c=>MY[c.small]||0),tp=sum(cs,c=>paid(c.small)),tq=sum(cs,c=>plan(c.small));
   return `
-  <div class="ph"><h1>예산</h1><p><b>색칠된 칸</b>에 우리 예산만 적으세요. 냈어요·남은 돈은 지출 탭에서 자동으로 채워져요.</p></div>
+  <div class="ph"><h1>예산</h1><p><b>색칠된 칸</b>에 우리 예산만 적으세요. 냈어요·남은 돈은 지출 탭에서 자동으로 채워져요.</p><span class="unitnote">예산 칸은 만원 단위예요 · 300 = 300만원</span><p class="terms"><b>혼주</b> = 양가 부모님 · <b>본식</b> = 결혼식 당일 예식</p></div>
   <div class="btab" role="tablist">${bigs.map(b=>`<button role="tab" class="${S.big===b?'on':''}${b==="전체"?' all':''}" data-act="big" data-v="${b}">${b==="전체"?"전체 보기":b}<small>${man(sum(CATS.filter(c=>b==="전체"||c.big===b),c=>MY[c.small]||0))}</small></button>`).join("")}</div>
   <div class="basis" data-act="basis">남들 평균 기준 <b>${reg().name}</b> ▾ <span style="font-size:12px;color:var(--muted)">소비자원 2026.8 · 듀오 2026</span></div>
   <div class="avbar"><button class="btn" data-act="fillavg" style="padding:6px 12px">평균으로 예산 채우기</button><span class="mut"><i class="k"></i>점선 칸 = 평균으로 넣은 값 · 칸에 숫자만 치면 우리 예산이 돼요(만원) · Enter·↓로 아래 칸 · 엑셀에서 금액 한 줄(또는 항목·금액 두 줄)을 복사해 붙여 넣어도 돼요</span>
@@ -1061,20 +1071,21 @@ const insNote=e=>{const n=insN(e);if(!n)return"";const ym=(e.d||todayISO()).slic
 function cashPlan(){
   const now=todayISO().slice(0,7),M={};
   const put=(ym,kind,amt,e,note)=>{const m=(M[ym]=M[ym]||{one:0,ins:0,items:[]});m[kind]+=amt;m.items.push({kind,amt,e,note})};
+  const late={amt:0,n:0};   // 날짜가 지났는데 아직 '낼 예정'인 것 — 이번 달 필요한 돈에 넣지 않고 따로 보여 줌
   EXP.forEach(e=>{const ym=(e.d||todayISO()).slice(0,7),n=insN(e);
     if(n){const per=e.a/n;for(let i=0;i<n;i++){const m=addMon(ym,i);if(m>=now)put(m,"ins",per,e,`할부 ${i+1}/${n}`)}}
-    else if(e.st==="예정")put(ym<now?now:ym,"one",e.a,e,ym<now?"날짜 지났는데 아직 안 냄":"한 번에")});
+    else if(e.st==="예정"){if((e.d||todayISO())<todayISO()){late.amt+=e.a;late.n++}else put(ym,"one",e.a,e,"한 번에")}});
   const keys=Object.keys(M).sort(),wed=P.wed?P.wed.slice(0,7):null;
   let last=keys.length?keys[keys.length-1]:now;if(wed&&wed>last&&wed>=now)last=wed;
   const months=[];for(let ym=now;ym<=last&&months.length<60;ym=addMon(ym,1))months.push(ym);
   const tot=ym=>M[ym]?M[ym].one+M[ym].ins:0;
   const peak=months.reduce((a,b)=>tot(b)>tot(a)?b:a,months[0]);
   const after=wed?months.filter(m=>m>wed).reduce((t,m)=>t+(M[m]?M[m].ins:0),0):0;
-  return {now,M,months,tot,peak,wed,after,last};
+  return {now,M,months,tot,peak,wed,after,last,late};
 }
 function cashKpis(c,link){
-  const {now,M,tot,peak,wed,after,last}=c;
-  return `<div class="grid g3 cashk">
+  const {now,M,tot,peak,wed,after,last,late}=c;
+  return `${late&&late.n?`<div class="latebar"><b>날짜 지난 예정 ${man(late.amt)}</b> <span>(${late.n}건)</span><p>날짜가 지났는데 아직 '낼 예정'으로 남아 있어요. 이번 달 필요한 돈에는 넣지 않았어요. 이미 냈으면 지출 탭에서 <b>냈어요</b>로, 아직이면 낼 날짜를 고쳐 주세요.</p><button class="linkb" data-go="exp">지출 탭에서 고치기 ›</button></div>`:""}<div class="grid g3 cashk">
     <div class="card kpi"><div class="l">이번 달(${+now.slice(5)}월) 필요한 돈</div><div class="v">${man(tot(now))}</div><div class="s">${M[now]&&M[now].ins?"할부 "+man(M[now].ins)+" 포함":"낼 예정 + 할부"}</div></div>
     <div class="card kpi hl"><div class="l">가장 많이 필요한 달</div><div class="v">${tot(peak)?monLabel(peak)+" · "+man(tot(peak)):"–"}</div><div class="s">${peak===wed?"예식이 있는 달이에요":tot(peak)?"이 달 전에 미리 모아 두세요":"낼 예정 돈을 적으면 보여요"}</div></div>
     <div class="card kpi"><div class="l">${wed?"결혼식 뒤에도 남는 할부":"할부 남은 돈"}</div><div class="v">${man(wed?after:c.months.reduce((t,m)=>t+(M[m]?M[m].ins:0),0))}</div><div class="s">${wed&&after?`${monLabel(addMon(wed,1))}~${monLabel(last)} 카드값`:link?'<button class="linkb" data-act="cashgo">달별로 자세히 보기 ›</button>':"카드 할부로 남은 돈"}</div></div>
@@ -1117,7 +1128,7 @@ function vPerks(){
   const xs=S.pkCat==="전체"?L:S.pkCat==="지금 단계에 맞는 것"?PERKS.forStage(st):S.pkCat==="담은 혜택"?L.filter(p=>saved.includes(p.id)):L.filter(p=>p.cat===S.pkCat);
   const extra=p=>`<button data-act="pksave" data-v="${p.id}">${saved.includes(p.id)?"담았어요 ✓":"가계부에 담기"}</button>`;
   return `<div class="ph"><h1>혜택</h1><p>예비부부가 쓸 수 있는 할인과 혜택이에요. 예산·할일에서 그 항목을 준비할 때도 옆에 떠요.</p></div>
-  ${L.length?PERKS.NOTE+`<div class="pills">${cats.map(c=>`<button class="${S.pkCat===c?"on":""}" data-act="pkcat" data-v="${c}">${c}${c==="지금 단계에 맞는 것"?` <span class="mut" style="font-size:11px">${st}</span>`:""}</button>`).join("")}</div>`:""}
+  ${L.length?PERKS.NOTE+`<div class="pills">${cats.map(c=>`<button class="${S.pkCat===c?"on":""}" data-act="pkcat" data-v="${c}">${c}${c==="지금 단계에 맞는 것"?` <span class="mut" style="font-size:11px">${stL(st)}</span>`:""}</button>`).join("")}</div>`:""}
   ${!window.PERKS?'<p class="empty">혜택을 불러오지 못했어요.</p>':L.length?(xs.length?`<div class="pkgrid">${xs.map(p=>PERKS.card(p,"app",extra(p))).join("")}</div>`:'<p class="empty">이 분류에는 아직 혜택이 없어요.</p>'):PERKS.EMPTY}
   <div class="card" style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="mut" style="font-size:14px">예비부부에게 혜택을 소개하고 싶은 업체인가요?</span><a class="btn" href="partner.html" style="text-decoration:none">광고·제휴 신청하기</a></div>
   ${foot()}`;
@@ -1129,7 +1140,7 @@ function homePerks(){
 function expForm(m){
   const opt=PAY.map(p=>`<option ${p===S.pay?"selected":""}>${p}</option>`).join("");
   if(m) return `<div class="mform">
-    <label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000">
+    <label>금액 <span class="mut">원 단위 · 150만처럼 써도 돼요</span></label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000">
     <label>어디에 썼어요? <span class="mut" style="font-weight:400">대분류 → 중분류 → 항목</span></label>
     <input type="hidden" id="fS" value="${esc(S.pk.small||"")}"><input id="pkq" placeholder="바로 찾기: 예) 대관료, 스냅" autocomplete="off">
     <div id="pk" class="pk inline">${pkInner()}</div>
@@ -1145,7 +1156,7 @@ function expForm(m){
   return `<div class="card" style="margin-bottom:14px"><div class="form">
     <div><label>날짜</label><input id="fD" type="date" value="${todayISO()}"></div>
     <div><label>항목 (글자 치면 검색)</label><input id="fS" list="catlist" placeholder="예: 스냅"></div>
-    <div><label>금액 (원)</label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000"></div>
+    <div><label>금액 <span class="mut">원 단위 · 150만처럼 써도 돼요</span></label><input id="fA" inputmode="numeric" placeholder="예: 150만 또는 1500000"></div>
     <div><label>결제 수단</label><select id="fP">${opt}</select></div>
     <div><label>카드 할부</label><select id="fN" ${isCard(S.pay)?"":"disabled"}>${insOpts(0)}</select></div>
     <div><label>상태</label><div class="seg" id="fSt"><button class="${S.st==="완료"?"on":""}" data-act="st" data-v="완료">냈어요</button><button class="${S.st==="예정"?"on":""}" data-act="st" data-v="예정">낼 예정</button></div></div>
@@ -1190,7 +1201,7 @@ function vExp(){
     const byM={};[...fl].sort((a,b)=>a.d<b.d?1:-1).forEach(e=>{(byM[e.d.slice(0,7)]=byM[e.d.slice(0,7)]||[]).push(e)});
     body='<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k.slice(0,4)}년 ${+k.slice(5)}월</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
   }
-  return `<div class="ph"><h1>지출</h1><p>돈 낼 때마다 <b>한 줄</b>. 계약금·잔금처럼 아직 안 낸 돈은 <b>낼 예정</b>으로 적어 두세요.</p></div>
+  return `<div class="ph"><h1>지출</h1><p>돈 낼 때마다 <b>한 줄</b>. 계약금·잔금처럼 아직 안 낸 돈은 <b>낼 예정</b>으로 적어 두세요.</p><span class="unitnote">금액은 원 단위예요 · 150만, 1500000 둘 다 돼요</span></div>
   <div class="grid g3" style="margin-bottom:14px">
     <div class="card kpi"><div class="l">냈어요</div><div class="v">${man(tp)}</div></div>
     <div class="card kpi"><div class="l">낼 예정</div><div class="v">${man(tq)}</div></div>
@@ -1225,7 +1236,7 @@ function distBar(st,me){
   const lo=Math.min(st.l10,me||st.l10)*0.9,hi=Math.max(st.h10,me||0)*1.05,x=v=>((v-lo)/(hi-lo)*100).toFixed(1)+"%";
   return `<div class="distbar"><div class="iq" style="left:${x(st.l25)};width:calc(${x(st.h25)} - ${x(st.l25)})"></div><div class="md" style="left:${x(st.mid)}"></div>
     ${me?`<div class="me" style="left:${x(me)}">우리 ${m1(me)}</div>`:""}
-    <span class="lb" style="left:${x(st.l10)};transform:none">하위10% ${m1(st.l10)}</span><span class="lb" style="left:${x(st.mid)}">중간 ${m1(st.mid)}</span><span class="lb" style="left:${x(st.h10)};transform:translateX(-100%)">상위10% ${m1(st.h10)}</span></div>`;
+    <span class="lb" style="left:${x(st.l10)};transform:none">아주 싼 쪽 ${m1(st.l10)}</span><span class="lb" style="left:${x(st.mid)}">가운데 ${m1(st.mid)}</span><span class="lb" style="left:${x(st.h10)};transform:translateX(-100%)">아주 비싼 쪽 ${m1(st.h10)}</span></div>`;
 }
 function quoteCard(q,qi){
   const k=(f)=>`data-qi="${qi}" data-qf="${f}" data-fk="q-${qi}-${f}"`;
@@ -1249,12 +1260,13 @@ function quoteCard(q,qi){
     <div class="qsum"><div class="r"><span>기본가 합${q.disc?" (할인 뺌)":""}</span><span>${m1(base)}</span></div><div class="r"><span>추가금 합</span><span>${m1(ex)}</span></div>
       <div class="t"><span>총액</span><b>${m1(tot)}</b></div>
       ${st&&st.mid!=null&&base>0?`<div class="mut" style="font-size:12px;margin-top:4px">기본가 합이 ${esc(st.area)} 스드메 패키지 중간값(${m1(st.mid)})보다 ${base>st.mid?`<b class="red">${m1(base-st.mid)} 비싸요</b>`:`<b class="grn">${m1(st.mid-base)} 싸요</b>`}</div>`:""}
-      <button class="btn wide ${q.done?"ghost":""}" data-act="qdone" data-qi="${qi}" style="margin-top:10px">${q.done?"확정됨 · 다시 반영하기":"이 견적으로 확정"}</button></div>
+      <button class="btn wide ${q.done?"ghost":""}" data-act="qdone" data-qi="${qi}" style="margin-top:10px">${q.done?"확정됨 · 다시 반영하기":"이 견적으로 확정"}</button>
+      <p class="mut" style="font-size:12px;margin:6px 0 0">누르면 <b>예산</b> 탭의 스드메 칸(패키지·추가금)이 이 금액으로 바뀌어요. <b>지출</b>에 '낼 예정'으로 넣을지는 한 번 더 물어봐요.</p></div>
   </div>`;
 }
 function vSdm(){
   const tabs=[["q","내 견적"],["v","업체 가격표"],["x","추가금 미리 보기"]];
-  const head=`<div class="ph"><h1>스드메 견적</h1><p>받은 견적을 적으면 <b>추가금까지 더한 실제 총액</b>과 우리 지역 가격을 같이 보여줘요.${SDM?` <span style="font-size:13px;color:var(--muted)">(남들 가격: 한국소비자원 참가격 ${SDM.asOf} 계약 금액)</span>`:""}</p></div>
+  const head=`<div class="ph"><h1>스드메 견적</h1><p class="terms"><b>스드메</b> = 스튜디오 촬영·드레스·메이크업 · <b>촬드</b> = 촬영 때 입는 드레스 · <b>본드</b> = 결혼식(본식) 날 입는 드레스 · <b>헬퍼비</b> = 드레스를 챙겨 주는 이모님 비용</p><p>받은 견적을 적으면 <b>추가금까지 더한 실제 총액</b>과 우리 지역 가격을 같이 보여줘요.${SDM?` <span style="font-size:13px;color:var(--muted)">(남들 가격: 한국소비자원 참가격 ${SDM.asOf} 계약 금액)</span>`:""}</p></div>
     <div class="pills">${tabs.map(([k,l])=>`<button class="${S.sdmTab===k?"on":""}" data-act="sdmtab" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="basis" data-act="basis">남들 가격 기준 <b>${reg().name}</b> ▾</div>`;
   if(!SDM)return head+'<p class="empty">가격 자료를 불러오지 못했어요.</p>'+foot();
@@ -1264,16 +1276,19 @@ function vSdm(){
   const st=pkgStat(),best=QUOTES.length>1?QUOTES.reduce((b,q,i)=>qBase(q)+qEx(q)<qBase(QUOTES[b])+qEx(QUOTES[b])?i:b,0):-1;
   return head+noRegion+`
   <div class="card" style="margin-bottom:14px"><h2>${esc(st.area)} 스드메 패키지, 남들은 얼마?</h2>
-    <p class="mut" style="font-size:13px;margin:0">가운데 진한 칸이 절반의 부부가 낸 가격대(하위 25%~상위 25%)예요. 계약 ${(st.cnt||0).toLocaleString()}건 기준${st.fb?` · ${esc(PKG_AREA[P.region])} 계약 자료가 너무 적어서 전국 가격으로 보여줘요`:st.cnt<30?' · <b class="red">계약 건수가 적어서 참고만 하세요</b>':""}.</p>
+    ${(()=>{const mine=QUOTES.length?Math.min(...QUOTES.map(qBase).filter(x=>x>0).concat([Infinity])):0;if(!st||st.l25==null)return"";
+      if(mine&&mine<Infinity){const lv=mine<st.l25?["싼 편","grn"]:mine>st.h25?["비싼 편","red"]:["보통",""];return `<p style="font-size:16px;margin:0 0 6px">우리 견적 ${m1(mine)}은 <b class="${lv[1]}">${lv[0]}</b>이에요.</p>`}
+      return `<p style="font-size:16px;margin:0 0 6px">보통 <b>${m1(st.l25)}~${m1(st.h25)}</b>에 계약해요.</p>`})()}
+    <p class="mut" style="font-size:13px;margin:0">진한 칸이 <b>보통</b> 가격대예요(가운데 절반의 부부). 왼쪽은 싼 편, 오른쪽은 비싼 편. 계약 ${(st.cnt||0).toLocaleString()}건 기준${st.fb?` · ${esc(PKG_AREA[P.region])} 계약 자료가 너무 적어서 전국 가격으로 보여줘요`:st.cnt<30?' · <b class="red">계약 건수가 적어서 참고만 하세요</b>':""}.</p>
     ${distBar(st,QUOTES.length?Math.min(...QUOTES.map(qBase).filter(x=>x>0).concat([Infinity])):0)}
-    ${P.region!=="all"?`<div class="mut" style="font-size:13px">항목별 중간값 · 스튜디오 ${m1(sv("studio","기본가격",2))} · 드레스(본식+촬영) ${m1(sv("dress","(본식+촬영)기본가격",2))} · 메이크업(실장) ${m1(sv("makeup","(실장)기본가격",2))}</div>`:""}
+    ${P.region!=="all"?`<div class="mut" style="font-size:13px">항목별 가운데 값 · 스튜디오 ${m1(sv("studio","기본가격",2))} · 드레스(본식+촬영) ${m1(sv("dress","(본식+촬영)기본가격",2))} · 메이크업(실장) ${m1(sv("makeup","(실장)기본가격",2))}</div>`:""}
   </div>
   ${QUOTES.length>1?`<div class="tw" style="margin-bottom:14px"><table><thead><tr><th>견적</th><th class="num">기본가 합</th><th class="num">추가금</th><th class="num">총액</th></tr></thead><tbody>
     ${QUOTES.map((q,i)=>`<tr${i===best?' class="plan"':""}><td class="nm">${esc(q.name)}${q.done?' <span class="tag y">확정</span>':""}${i===best?' <span class="tag y">제일 싸요</span>':""}</td><td class="num">${m1(qBase(q))}</td><td class="num">${m1(qEx(q))}</td><td class="num b">${m1(qBase(q)+qEx(q))}</td></tr>`).join("")}
   </tbody></table></div>`:""}
   <div class="qgrid">${QUOTES.map(quoteCard).join("")}
     <button class="addrow" data-act="qadd" style="padding:28px;font-size:15px">+ 받은 견적 적기</button></div>
-  <p class="mut" style="font-size:12px;margin-top:12px">'싼 편·보통·비싼 편'은 우리 지역 계약 금액의 하위 25%·상위 25%를 기준으로 나눠요. 업체 가격표는 ${VEN?VEN.asOf:""} 기준 플래너 공개 가격이라 지금과 다를 수 있어요.</p>`+foot();
+  <p class="mut" style="font-size:12px;margin-top:12px">우리 지역 계약 금액을 줄 세워 싼 쪽 4분의 1은 '싼 편', 비싼 쪽 4분의 1은 '비싼 편', 나머지는 '보통'이에요. 업체 가격표는 ${VEN?VEN.asOf:""} 기준 플래너 공개 가격이라 지금과 다를 수 있어요.</p>`+foot();
 }
 function vRow(v){
   // 같은 업체를 플래너별로 묶기
@@ -1323,7 +1338,7 @@ function vExtras(){
   if(P.region==="all")return "";
   const row=(i,it)=>`<tr><td>${esc(it.n)}${it.t==="base"?' <span class="tag">기본</span>':""}</td><td class="num">${m1(SDM.vals[P.region][1][i])}</td><td class="num b">${m1(SDM.vals[P.region][2][i])}</td><td class="num">${m1(SDM.vals[P.region][3][i])}</td></tr>`;
   return `<p class="mut" style="font-size:13px">${reg().name}에서 실제로 계약한 금액이에요(만원). 추가금은 계약이 적은 지역이면 서울·경기인천·광역시·그 밖의 지역 4개 권역 값으로 보여줘요. 견적서에 없는 추가금이 나중에 붙지 않는지 미리 물어보세요.</p>
-  <div class="grid g3">${["studio","dress","makeup"].map(k=>`<div class="tw"><table><thead><tr><th>${KN[k]}</th><th class="num">하위 25%</th><th class="num">중간</th><th class="num">상위 25%</th></tr></thead><tbody>
+  <div class="grid g3">${["studio","dress","makeup"].map(k=>`<div class="tw"><table><thead><tr><th>${KN[k]}</th><th class="num">싼 편</th><th class="num">보통</th><th class="num">비싼 편</th></tr></thead><tbody>
     ${SDM.items.map((it,i)=>it.k===k&&SDM.vals[P.region][2][i]!=null?row(i,it):"").join("")}</tbody></table></div>`).join("")}</div>`;
 }
 function dlgExtras(qi){
@@ -1382,7 +1397,7 @@ function vGuest(){
       <div class="mg">${[["prev","이전 경조사"],["inv","청첩장 모임"],["close","친분"]].map(([k,l])=>`<button class="tg ${g[k]?'on':''}" data-act="gt" data-i="${i}" data-k="${k}">${g[k]?"✔ ":""}${l}</button>`).join("")}<span class="mut" style="font-size:13px;align-self:center">동행 +${g.plus}</span></div>
       ${gGift(g)?`<div class="s"><span>당일 ${gDay(g)}명 · ${gHow(g)}</span><b>${man(gGift(g))}</b></div>`:""}</div>`).join("")}</div>`;
   }
-  return `<div class="ph"><h1>하객 · 보증 인원 · 축의금</h1><p>이름과 측만 적고, 이전 경조사·청첩장 모임·친분 중 <b>하나라도 ✔</b>하면 참석 예상으로 세요.</p></div>
+  return `<div class="ph"><h1>하객 · 보증 인원 · 축의금</h1><p class="terms"><b>보증 인원</b> = 덜 와도 예식장에 밥값을 내야 하는 최소 인원 · 축의금은 원 단위(5만처럼 써도 돼요)</p><p>이름과 측만 적고, 이전 경조사·청첩장 모임·친분 중 <b>하나라도 ✔</b>하면 참석 예상으로 세요.</p></div>
   <div class="grid g4">${SIDES.map(s=>{const x=side(s);return `<div class="card kpi"><div class="l">${s}</div><div class="v">${x.e}명</div><div class="s">${hasAfter()?`당일 ${x.d}명 · 축의금 ${man(x.m)}<br>계좌 ${man(x.t)} · 현금 ${man(x.c)}`:`명단 ${GUESTS.filter(g=>g.side===s).length}명`}</div></div>`}).join("")}</div>
   <div class="card guide mt" style="display:block"><b>보증 인원 정하는 법</b><div style="font-size:14px;color:var(--sub);margin-top:4px">참석 예상 합계 <b style="color:var(--ink)">${tot}명</b> → 웨딩홀 최소 보증 인원은 <b style="color:var(--ink)">${Math.floor(tot*.9)}~${tot}명</b>으로 계약하고, 예식 2주 전에 최종 조정하세요.</div></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 10px;flex-wrap:wrap;gap:10px">
@@ -1419,9 +1434,9 @@ function vTodo(){
   const uniq=[...new Set(items.map(moneyOf).filter(s=>s&&cat(s)))];
   const sb=sum(uniq,s=>MY[s]||0), sp=sum(uniq,paid), sq=sum(uniq,plan);
   const stageBtn=s=>{const it=TODO.filter(t=>t[0]===s),d=it.filter(isDone).length;const u=[...new Set(it.map(moneyOf).filter(x=>x&&cat(x)))];const mb=sum(u,x=>MY[x]||0),mu=sum(u,x=>paid(x)+plan(x));
-    return `<button class="${s===cur?'on':''}" data-act="stage" data-v="${s}"><div class="t"><span>${s} ${s===now?'<span class="tag y">지금</span>':""}</span><span class="mut" style="font-weight:400">${d}/${it.length}</span></div><div class="bar"><i class="p" style="width:${d/it.length*100}%"></i></div>${mb||mu?`<div class="mut" style="font-size:12px;margin-top:4px">${man(mu)} / 예산 ${man(mb)}</div>`:""}</button>`};
+    return `<button class="${s===cur?'on':''}" data-act="stage" data-v="${s}"><div class="t"><span>${stL(s)} ${s===now?'<span class="tag y">지금</span>':""}</span><span class="mut" style="font-weight:400">${d}/${it.length}</span></div><div class="bar"><i class="p" style="width:${d/it.length*100}%"></i></div>${mb||mu?`<div class="mut" style="font-size:12px;margin-top:4px">${man(mu)} / 예산 ${man(mb)}</div>`:""}</button>`};
   const sumCard=`<div class="grid g3 tsum" style="margin-bottom:12px">
-    <div class="card kpi"><div class="l">${cur} 단계 예산</div><div class="v">${man(sb)}</div><div class="s">연결된 항목 ${uniq.length}개</div></div>
+    <div class="card kpi"><div class="l">${stL(cur)} 단계 예산</div><div class="v">${man(sb)}</div><div class="s">연결된 항목 ${uniq.length}개</div></div>
     <div class="card kpi"><div class="l">냈어요 · 낼 예정</div><div class="v">${man(sp)} <span style="font-size:15px;color:var(--muted);font-weight:600">+ ${man(sq)}</span></div><div class="s">${bar(sb,sp,sq)}</div></div>
     <div class="card kpi ${sb-sp-sq<0?"warn":"hl"}" style="display:block"><div class="l">${sb-sp-sq<0?"예산 넘음":"남은 돈"}</div><div class="v ${sb-sp-sq<0?"red":""}">${man(Math.abs(sb-sp-sq))}</div><div class="s">이 단계 항목만</div></div></div>`;
   const list=`<div class="card todo">${items.map(t=>{const a=isAuto(t),d=isDone(t);const af=window.PERKS?pkChip(PERKS.forTodo(t[2]),"todo"):"";
@@ -1430,7 +1445,7 @@ function vTodo(){
       ${S.mode==="pc"?moneyCell(t,false):""}</div>`}).join("")}</div>`;
   const head=`<div class="ph"><h1>할 일</h1><p>체크하면서 옆에서 <b>예산·쓴 돈</b>까지 같이 봐요. 예산 칸을 고치면 예산 탭에도 그대로 반영돼요. 전체 ${TODO.length}개 중 ${doneN}개 끝.</p></div>`;
   if(S.mode==="pc") return head+`<div class="tdgrid"><div class="stages">${STAGES.map(stageBtn).join("")}</div><div>${sumCard}${list}</div></div>${foot()}`;
-  return head+`<div class="pills">${STAGES.map(s=>{const it=TODO.filter(t=>t[0]===s),d=it.filter(isDone).length;return `<button class="${s===cur?'on':''}" data-act="stage" data-v="${s}">${s}<small>${d}/${it.length}</small></button>`}).join("")}</div>${sumCard}${list}${fab()}${foot()}`;
+  return head+`<div class="pills">${STAGES.map(s=>{const it=TODO.filter(t=>t[0]===s),d=it.filter(isDone).length;return `<button class="${s===cur?'on':''}" data-act="stage" data-v="${s}">${stL(s)}<small>${d}/${it.length}</small></button>`}).join("")}</div>${sumCard}${list}${fab()}${foot()}`;
 }
 
 /* ================= 화면: 웨딩홀 ================= */
@@ -1548,8 +1563,10 @@ function vHall(){
   const n=s=>parseFloat(String(s).replace(/[^0-9.]/g,""))||0;
   const cost=HALLS.map(h=>n(h.v[4])+n(h.v[6])*n(h.v[8]));
   let body="";let lastG="";
+  const KEYROWS=[4,6,8,18,31,33,36];   // 처음엔 중요한 7칸만 (대관료·식대·보증 인원·홀 분위기·맛·주차·대중교통)
   HALLROWS.forEach((r,ri)=>{
-    if(r[0]){lastG=r[0];body+=`<tr class="grp"><td class="st">${r[0]}</td><td></td>${HALLS.map(()=>`<td></td><td></td>`).join("")}</tr>`}
+    if(!S.hallAll&&!KEYROWS.includes(ri))return;
+    if(r[0]&&S.hallAll){lastG=r[0];body+=`<tr class="grp"><td class="st">${r[0]}</td><td></td>${HALLS.map(()=>`<td></td><td></td>`).join("")}</tr>`}
     body+=`<tr><td class="st">${r[1]}</td><td class="best">${r[2]}</td>${HALLS.map((h,k)=>`<td class="v ${k===best?'top':''}"><span contenteditable data-hv="${k},${ri}">${esc(h.v[ri]||"")}</span></td><td class="${k===best?'top':''}"><select data-hs="${k},${ri}">${[1,2,3,4,5].map(x=>`<option ${h.sc[ri]==x?"selected":""}>${x}</option>`).join("")}</select></td>`).join("")}</tr>`;
   });
   body+=`<tr class="sum"><td class="st">점수 단순 합계</td><td></td>${HALLS.map((h,k)=>`<td colspan="2" class="${k===best?'top':''}">${tot[k]}점</td>`).join("")}</tr>`;
@@ -1563,6 +1580,7 @@ function vHall(){
   ${vHex()}
   ${S.mode==="mo"?'<p class="mut" style="font-size:13px;margin:-8px 0 10px">표를 옆으로 밀면 다른 홀이 보여요 →</p>':""}
   <div class="tw hall"><table><thead><tr><th class="st">항목</th><th>좋은 기준</th>${HALLS.map((h,k)=>`<th class="${k===best?'top':''}"><input data-hn="${k}" value="${esc(h.name)}">${HALLS.length>1?`<button class="x" data-act="delhall" data-v="${k}" title="이 홀 지우기">×</button>`:""}</th><th class="${k===best?'top':''}">점수</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
+  <div style="margin:8px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ghost" data-act="hallall" style="padding:7px 14px">${S.hallAll?"중요한 7칸만 보기":`나머지 ${HALLROWS.length-7}칸도 보기 (전부 ${HALLROWS.length}칸)`}</button><span class="mut" style="font-size:13px">${S.hallAll?"":"처음엔 대관료·식대·보증 인원·홀 분위기·맛·주차·대중교통만 보여요. 합계는 적은 칸 전부로 계산해요."}</span></div>
   ${HALLS.length<5?`<div style="margin-top:12px"><button class="addrow" data-act="addhall">+ 홀 추가 (최대 5곳)</button></div>`:""}
   ${foot()}`;
 }
@@ -1585,7 +1603,8 @@ function render(){
   document.getElementById("mhead").innerHTML=`<div class="mtop"><a class="logo" href="./" style="padding:0;font-size:16px"><i></i>OUR WEDDING</a><div class="r">${names()}<br><b>${ddText()}</b></div></div>
     <div class="mtabs">${!CL.id&&SB?'<button class="mlogin" data-act="login">로그인</button>':""}${NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-go="${k}">${l}</button>`).join("")}<a href="cost.html">남들 평균</a><a href="board.html">가이드</a></div>`;
   const draft={};["fA","fV","fM","fD","fS"].forEach(id=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow")&&el.value)draft[id]=el.value});
-  document.getElementById("main").innerHTML=(P.demo?`<div class="demo"><span><b>예시 가계부</b>를 보고 있어요. 숫자는 모두 예시예요.</span><button class="btn" data-act="enddemo" style="padding:6px 12px">예시 지우고 내 가계부 시작</button></div>`:"")+VIEWS[S.view]();
+  document.getElementById("main").innerHTML=(P.demo?`<div class="demo"><span><b>예시 가계부</b>를 보고 있어요. 여기서 칸을 고쳐도 <b>내 가계부가 되지 않아요.</b> 내 걸 쓰려면 오른쪽 버튼을 눌러 주세요.</span><button class="btn" data-act="enddemo" style="padding:6px 12px">예시 지우고 내 가계부 시작</button></div>`
+    :(!P.started&&S.view!=="home"&&S.view!=="set"?`<div class="demo"><span>아직 가계부를 시작하기 전이에요. 둘러봐도 괜찮고, <b>예식일만 적으면</b> 지금 할 일과 낼 돈을 골라 드려요.</span><button class="btn" data-go="home" style="padding:6px 12px">가계부 시작하기</button></div>`:""))+VIEWS[S.view]();
   document.getElementById("catlist").innerHTML=CATS.map(c=>`<option value="${esc(c.small)}">${c.big} · ${c.mid}</option>`).join("");
   if(!S.clearDraft)Object.entries(draft).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow"))el.value=v});S.clearDraft=false;
   if(S.focusNew){S.focusNew=false;const f=document.getElementById("fSbtn")||document.getElementById("fS");if(f)f.focus();}
@@ -1961,6 +1980,7 @@ document.addEventListener("click",e=>{
     case"qadd":QUOTES.push(blankQuote());render();break;
     case"qdel":if(confirm("이 견적을 지울까요?")){QUOTES.splice(+a.dataset.qi,1);render()}break;
     case"qdone":confirmQuote(+a.dataset.qi);break;
+    case"hallall":S.hallAll=!S.hallAll;render();break;
     case"exadd":dlgExtras(+a.dataset.qi);break;
     case"exdel":QUOTES[+a.dataset.qi].ex.splice(+v,1);render();break;
     case"exquick":case"extoggle":{const q=QUOTES[+a.dataset.qi];q.ex=q.ex||[];const [kk,...nn]=v.split("|");const n=nn.join("|");const i=q.ex.findIndex(e=>e.k===kk&&e.n===n);
