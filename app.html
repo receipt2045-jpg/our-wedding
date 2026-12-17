@@ -376,6 +376,9 @@ a.logo{text-decoration:none;color:inherit}
 .cashlg span{display:flex;align-items:center;gap:6px}
 .cashlg i{width:12px;height:12px;display:inline-block}
 .cashsvg{width:100%;height:auto;display:block;overflow:visible}
+.cashsc{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.cashsc .cashsvg{max-width:none}
+.cashhint{font-size:12px;color:var(--muted);margin:4px 0 0;text-align:right}
 .cashsay{margin-top:10px;font-size:14px;background:#FAFAF7;padding:10px 12px;border-left:3px solid var(--accd)}
 .cashlist{margin-top:12px;border-top:1px solid var(--line)}
 .cm{border-bottom:1px solid var(--line)}
@@ -874,7 +877,7 @@ function vHome(){
   const ddOf=d=>{const n=Math.round((new Date(d)-TODAY)/864e5);return n>0?`D-${n}`:n===0?"오늘":`${-n}일 지남`};
   return `
   <div class="ph"><h1>${names()}의 결혼 준비</h1><p>${wedText()} · <b>${ddText()}</b> · 지금은 <b>${stL(st)}</b> 단계예요${P.wed?"":' · <button class="linkb" data-go="set">예식일 적기</button>'}</p></div>
-  ${!CL.id&&SB?`<div class="lgbar"><div><b>로그인하고 써 주세요</b><p>지금은 이 브라우저에만 저장돼 있어요. 로그인하면 지금 적은 건 그대로 계정으로 옮겨지고, 폰·PC·배우자와 같이 써요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
+  ${!CL.id&&SB&&!P.peek?`<div class="lgbar"><div><b>로그인하고 써 주세요</b><p>지금은 이 브라우저에만 저장돼 있어요. 로그인하면 지금 적은 건 그대로 계정으로 옮겨지고, 폰·PC·배우자와 같이 써요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
 
   <div class="grid g4">
     <div class="card kpi"><div class="l">우리 예산</div><div class="v">${man(tb)}</div><div class="s">${tb?"예산 탭 항목 합계":'<button class="linkb" data-go="budget">예산 적으러 가기 ›</button>'}</div></div>
@@ -1131,9 +1134,9 @@ function cashChart(c){
   const {M,tot,peak,wed,PD,now}=c,months=c.cmonths||c.months;
   const all=ym=>(PD[ym]||0)+(ym>=now?tot(ym):0);
   if(!months.length||!months.some(all))return'<p class="empty">낼 예정 돈이나 카드 할부를 적으면 달마다 필요한 돈이 그려져요.</p>';
-  const W=960,H=330,L=58,Rr=8,T=34,B=66,cw=(W-L-Rr)/months.length,bw=Math.min(40,cw*.62),mx=Math.max(...months.map(all)),step=mx>2e7?1e7:mx>8e6?5e6:mx>3e6?1e6:5e5,yTop=Math.ceil(mx/step)*step||step,y=v=>T+(H-T-B)*(1-v/yTop);
+  const mo=S.mode==="mo",W=mo?50+months.length*62:960,H=mo?300:330,L=mo?50:58,Rr=8,T=34,B=66,cw=(W-L-Rr)/months.length,bw=Math.min(40,cw*.62),mx=Math.max(...months.map(all)),step=mx>2e7?1e7:mx>8e6?5e6:mx>3e6?1e6:5e5,yTop=Math.ceil(mx/step)*step||step,y=v=>T+(H-T-B)*(1-v/yTop);
   const sh=v=>{const m=Math.round(v/1e4);return m>=1e4?(m/1e4).toFixed(1).replace(/\.0$/,"")+"억":m.toLocaleString()+"만"};
-  const fs=months.length>14?10:12;
+  const fs=mo?12:months.length>14?10:12;
   let g="";for(let k=0;k<=yTop;k+=step)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(k).toFixed(1)}" y2="${y(k).toFixed(1)}" stroke="#EEEEEE"/><text x="${L-8}" y="${y(k).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#8B909B">${k?(k/1e4).toLocaleString()+"만":"0"}</text>`;
   const nowX=months.indexOf(now);
   if(nowX>0)g+=`<rect x="${L}" y="${T}" width="${(cw*nowX).toFixed(1)}" height="${H-T-B}" fill="#FAFAF8"/><text x="${(L+cw*nowX/2).toFixed(1)}" y="${T-18}" text-anchor="middle" font-size="11" fill="#8B909B">이미 낸 돈</text>`;
@@ -1149,7 +1152,7 @@ function cashChart(c){
     prev=t;
     g+=`<rect x="${(L+cw*i).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H-T-B}" fill="transparent" data-cashm="${ym}"><title>${monLabel(ym)} · ${man(t)}${pd?` (이미 낸 돈 ${man(pd)})`:` (한 번에 ${man(o)} · 할부 ${man(n)})`}</title></rect>`});
   return `<div class="cashlg">${months[0]<now?'<span><i style="background:#B9BDC6"></i>이미 낸 돈</span>':""}<span><i style="background:#2a78d6"></i>한 번에 낼 돈</span><span><i style="background:#eb6834"></i>할부로 나갈 돈</span>${wed?'<span><i style="width:14px;height:0;border-top:2px dashed #D9B300"></i>예식</span>':""}<span style="margin-left:auto"><b style="color:#D64545">▲</b>/<b style="color:#2E8B57">▼</b> 지난달보다 늘어난·줄어든 돈</span></div>
-    <svg class="cashsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별로 필요한 돈">${g}</svg>`;
+    ${mo?`<div class="cashsc" data-nowx="${Math.max(0,nowX)*cw}"><svg class="cashsvg" viewBox="0 0 ${W} ${H}" style="width:${W}px" role="img" aria-label="월별로 필요한 돈">${g}</svg></div><p class="cashhint">옆으로 밀면 다른 달도 보여요</p>`:`<svg class="cashsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별로 필요한 돈">${g}</svg>`}`;
 }
 function cashList(c){
   const {months,M,tot,peak,wed}=c,mx=Math.max(1,...months.map(tot));
@@ -1656,7 +1659,7 @@ function vHall(){
 
 /* ================= 공통 ================= */
 const fab=()=>`<div class="fabw"><button class="fab" data-act="mexp"><i>+</i>지출 적기</button></div>`;
-const foot=()=>`<div class="foot">${CL.id?"기록은 계정에 저장돼요. 로그인하면 폰·PC 어디서든 이어서 써요.":`기록은 이 브라우저에만 저장돼요. ${SB?'배우자와 같이 쓰려면 <button class="linkb" data-act="login">로그인</button>하세요. ':''}<button class="linkb" data-go="set">설정·백업</button>에서 가끔 백업해 두세요.`} · 남들 평균 출처: 한국소비자원 참가격(2026년 8월), 듀오 2026 결혼비용 보고서 · <a href="./">남들은 얼마 쓸까</a> · <a href="perks.html">혜택</a> · <a href="partner.html">광고·제휴 신청</a> · <a href="privacy.html">개인정보처리방침</a><br>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div>`;
+const foot=()=>`<div class="foot">${CL.id?"기록은 계정에 저장돼요. 로그인하면 폰·PC 어디서든 이어서 써요.":`기록은 이 브라우저에만 저장돼요. ${SB?'배우자와 같이 쓰려면 <button class="linkb" data-act="login">로그인</button>하세요. ':''}<button class="linkb" data-go="set">설정·백업</button>에서 가끔 백업해 두세요.`} · 남들 평균 출처: 한국소비자원 참가격(2026년 8월), 듀오 2026 결혼비용 보고서 · <a href="./">남들은 얼마 쓸까</a> · <a href="perks.html">혜택</a> · <a href="partner.html" class="adc" style="letter-spacing:.08em;white-space:nowrap">[AD] CONTACT</a> · <a href="privacy.html">개인정보처리방침</a><br>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div>`;
 const NAV=[["home","홈"],["budget","예산"],["exp","지출"],["sdm","스드메 견적"],["guest","하객"],["todo","할일"],["hall","웨딩홀"],["perks","혜택"],["set","설정·백업"]];
 const VIEWS={home:vHome,budget:vBudget,exp:vExp,sdm:vSdm,guest:vGuest,todo:vTodo,hall:vHall,perks:vPerks,set:vSet};
 
@@ -1681,6 +1684,7 @@ function render(){
   else if(fk){const el=document.querySelector(`[data-fk="${fk}"]`);if(el&&el!==document.activeElement){el.focus();try{el.select()}catch(e){}}}
   if(S.mode==="mo")document.documentElement.style.setProperty("--mh",document.getElementById("mhead").offsetHeight+"px");
   drawQR();
+  document.querySelectorAll(".cashsc").forEach(el=>{if(el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,+el.dataset.nowx-24)});
   save();
 }
 
