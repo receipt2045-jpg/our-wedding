@@ -332,6 +332,11 @@ table.xl th{background:#F7F7F5;border:1px solid #E6E6E3;font-size:12px}
 table.xl tr.frow th{background:#fff;padding:4px 5px;font-weight:400}
 .xflt{width:100%;min-width:0;font:inherit;font-size:12px;padding:4px 5px;border:1px solid #E6E6E3;background:#fff;color:#8B909B;border-radius:0}
 .xflt.on{border-color:var(--accd);background:var(--acc2);color:var(--ink);font-weight:700}
+.mxfb{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:#fff;padding:8px 14px;margin:0 0 10px;cursor:pointer}
+.mxfb.on{background:var(--acc2);border-color:var(--accd)}
+.mxf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;border:1px solid var(--line);background:#fff;padding:12px;margin:0 0 10px}
+.mxf label{display:grid;gap:4px;font-size:12px;color:var(--muted);margin:0}
+.mxf .xflt{font-size:16px;padding:8px 6px}
 .xfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accl);background:var(--acc2);padding:8px 12px;margin:0 0 8px;font-size:14px}
 .xfbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;padding:5px 10px;cursor:pointer}
 table.xl td{border:1px solid #EDEDEA}
@@ -1215,6 +1220,18 @@ function vExp(){
     &&(!X.v||(X.v==="-"?!e.v:e.v===X.v))&&(!X.m||(e.m||"").includes(X.m))&&(!X.r||(X.r==="y"?!!e.r:!e.r)));
   if(X.a)fl.sort((a,b)=>X.a==="desc"?b.a-a.a:a.a-b.a);
   const xOn=Object.values(X).some(Boolean)||S.ef!=="전체";
+  const FX=(()=>{const u=a=>[...new Set(a)].filter(x=>x!==""&&x!=null);
+    const sel=(k,opts,ph,cur)=>{const v=cur!==undefined?cur:(X[k]||"");return `<select class="xflt${v?" on":""}" data-xflt="${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([o,l])=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(l)}</option>`).join("")}</select>`};
+    const used=u(EXP.map(e=>e.s)),bigs=u(used.map(x=>(cat(x)||{}).big));
+    return {d:sel("d",u(EXP.map(e=>(e.d||"").slice(0,7))).sort().reverse().map(m=>[m,monLabel(m)]),"모든 달"),
+      s:sel("s",[...bigs.map(b=>["big:"+b,b+" 전체"]),...used.map(x=>[x,x])],"모든 항목"),
+      a:sel("a",[["desc","큰 금액부터"],["asc","작은 금액부터"]],"정렬 안 함"),
+      p:sel("p",u(EXP.map(e=>e.p)).map(x=>[x,x]),"모든 수단"),
+      n:sel("n",[["one","일시불"],["ins","할부"]],"전체"),
+      st:sel("st",[["냈어요","냈어요"],["낼 예정","낼 예정"]],"전체",S.ef==="전체"?"":S.ef),
+      v:sel("v",[...u(EXP.map(e=>e.v)).map(x=>[x,x]),["-","업체 미정"]],"모든 업체"),
+      m:`<input class="xflt${X.m?" on":""}" data-xflt="m" value="${esc(X.m||"")}" placeholder="메모에서 찾기" aria-label="메모에서 찾기">`,
+      r:sel("r",[["y","받음"],["n","안 받음"]],"전체")}})();
   const tp=sum(EXP.filter(e=>e.st==="완료"),e=>e.a),tq=sum(EXP.filter(e=>e.st==="예정"),e=>e.a);
   const leftOf=s=>{const b=MY[s]||0;return b?b-paid(s)-plan(s):null};
   let body;
@@ -1246,21 +1263,12 @@ function vExp(){
     body=`<div class="hint" id="fH" style="margin:0 0 8px">엑셀처럼 쓰면 돼요. 옆 칸은 <b>Tab</b>·<b>←→</b>, 위아래는 <b>↑↓</b>·<b>Enter</b>. 맨 위 <b>빈 입력 줄</b>(날짜가 오늘로 채워진 줄)에 날짜·항목·금액을 치고 <b>Enter</b>면 한 줄 추가. 항목은 글자를 치면 후보가 떠요. 날짜는 <b>10.15</b>처럼만 쳐도 돼요. 엑셀에서 여러 줄을 복사해 맨 위 입력 줄에 붙여 넣으면 한 번에 들어가요.</div>
     ${xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> / 전체 ${EXP.length}줄 · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:""}
     <div class="tw"><table class="xl"><thead><tr><th>날짜</th><th>항목</th><th class="num">금액 (원)</th><th>결제 수단</th><th>할부</th><th>상태</th><th>업체</th><th>메모</th><th>현금영수증</th><th class="num">이 항목 남은 예산</th><th></th></tr>
-    ${(()=>{const u=a=>[...new Set(a)].filter(x=>x!==""&&x!=null);
-      const sel=(k,opts,ph,cur)=>{const v=cur!==undefined?cur:(X[k]||"");return `<select class="xflt${v?" on":""}" data-xflt="${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([o,l])=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(l)}</option>`).join("")}</select>`};
-      const used=u(EXP.map(e=>e.s)),bigs=u(used.map(x=>(cat(x)||{}).big));
-      return `<tr class="frow"><th>${sel("d",u(EXP.map(e=>(e.d||"").slice(0,7))).sort().reverse().map(m=>[m,monLabel(m)]),"모든 달")}</th>
-      <th>${sel("s",[...bigs.map(b=>["big:"+b,b+" 전체"]),...used.map(x=>[x,x])],"모든 항목")}</th>
-      <th>${sel("a",[["desc","큰 금액부터"],["asc","작은 금액부터"]],"정렬 안 함")}</th>
-      <th>${sel("p",u(EXP.map(e=>e.p)).map(x=>[x,x]),"모든 수단")}</th>
-      <th>${sel("n",[["one","일시불"],["ins","할부"]],"전체")}</th>
-      <th>${sel("st",[["냈어요","냈어요"],["낼 예정","낼 예정"]],"전체",S.ef==="전체"?"":S.ef)}</th>
-      <th>${sel("v",[...u(EXP.map(e=>e.v)).map(x=>[x,x]),["-","업체 미정"]],"모든 업체")}</th>
-      <th><input class="xflt${X.m?" on":""}" data-xflt="m" value="${esc(X.m||"")}" placeholder="메모에서 찾기" aria-label="메모에서 찾기"></th>
-      <th>${sel("r",[["y","받음"],["n","안 받음"]],"전체")}</th><th></th><th></th></tr>`})()}</thead><tbody>${newRow}${rows}</tbody></table></div>`;
+    <tr class="frow"><th>${FX.d}</th><th>${FX.s}</th><th>${FX.a}</th><th>${FX.p}</th><th>${FX.n}</th><th>${FX.st}</th><th>${FX.v}</th><th>${FX.m}</th><th>${FX.r}</th><th></th><th></th></tr></thead><tbody>${newRow}${rows}</tbody></table></div>`;
   } else {
-    const byM={};[...fl].sort((a,b)=>a.d<b.d?1:-1).forEach(e=>{(byM[e.d.slice(0,7)]=byM[e.d.slice(0,7)]||[]).push(e)});
-    body=(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+'<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k.slice(0,4)}년 ${+k.slice(5)}월</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
+    const byM={};(X.a?fl:[...fl].sort((a,b)=>a.d<b.d?1:-1)).forEach(e=>{const k=X.a?"all":e.d.slice(0,7);(byM[k]=byM[k]||[]).push(e)});
+    const nOn=Object.values(X).filter(Boolean).length+(S.ef!=="전체"?1:0);
+    const mxf=`<button class="mxfb${nOn?" on":""}" data-act="mxf">필터${nOn?` ${nOn}개 켜짐`:""} ${S.mxf?"▴":"▾"}</button>${S.mxf?`<div class="mxf">${[["달",FX.d],["항목",FX.s],["금액",FX.a],["결제 수단",FX.p],["할부",FX.n],["업체",FX.v],["현금영수증",FX.r],["메모",FX.m]].map(([l,h])=>`<label><span>${l}</span>${h}</label>`).join("")}</div>`:""}`;
+    body=mxf+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+'<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k==="all"?(X.a==="desc"?"큰 금액부터":"작은 금액부터"):`${k.slice(0,4)}년 ${+k.slice(5)}월`}</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${X.a?monLabel(e.d.slice(0,7))+" ":""}${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
   }
   return `<div class="ph"><h1>지출</h1><p>돈 낼 때마다 <b>한 줄</b>. 계약금·잔금처럼 아직 안 낸 돈은 <b>낼 예정</b>으로 적어 두세요.</p><span class="unitnote">금액은 원 단위예요 · 150만, 1500000 둘 다 돼요</span></div>
   <div class="grid g3" style="margin-bottom:14px">
@@ -1993,6 +2001,7 @@ document.addEventListener("click",e=>{
     case"close":closeDlg();if(S.view==="sdm")render();break;
     case"ef":S.ef=v;render();break;
     case"xfclear":S.xf={};S.ef="전체";render();break;
+    case"mxf":S.mxf=!S.mxf;render();break;
     case"st":S.st=v;document.querySelectorAll("#fSt button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));break;
     case"pay":{S.pay=v;a.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===a));const w=document.querySelector("#dlg #fNwrap")||document.getElementById("fNwrap");if(w){w.hidden=!isCard(v);if(!isCard(v)){const f=w.querySelector("select");if(f)f.value="0"}}break;}
     case"pkcat":S.pkCat=v;render();break;

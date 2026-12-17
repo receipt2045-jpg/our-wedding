@@ -79,6 +79,8 @@ details.more>summary{cursor:pointer;list-style:none;padding:10px 0 2px;font-size
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:" ▾"}
 details.more[open]>summary::after{content:" ▴"}
+mark.hlm{background:linear-gradient(transparent 50%,#FFF0A6 50%);color:inherit;padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.facts dt mark.hlm{color:var(--sub)}
 .nohint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .facts{display:grid;grid-template-columns:72px 1fr;gap:3px 8px;font-size:13px;margin:12px 0 0}
 .facts dt{color:var(--muted)}
@@ -227,9 +229,9 @@ function card(h){
   const photo=h.image?`<div class="ph"><a href="${esc(h.site||h.image)}" target="_blank" rel="noopener"><img src="${esc(IMG(h.image))}" alt="${esc(h.name)} 대표 사진" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.ph').remove()"></a>${h.site?`<a class="cr" href="${esc(h.site)}" target="_blank" rel="noopener">공식 홈페이지</a>`:""}</div>`:"";
   return `<article class="h" id="h-${h.id}">${photo}<div class="body">
     <div class="top"><div><h3>${esc(h.name)}</h3>${window.PERKS&&PERKS.forHall(h.name).length?`<div style="margin:4px 0 2px">${PERKS.chip(PERKS.forHall(h.name)[0],"halls")}</div>`:""}<div class="meta">${esc(h.area||"")}${h.type?` · ${esc(h.type)}`:""}</div></div><div class="r">${h.single===true?'<span class="tag y">단독홀</span>':""}<button class="hv${window.OWNAV&&OWNAV.isSaved("hall:"+h.id)?" on":""}" data-save="${h.id}" title="찜하기" aria-label="${esc(h.name)} 찜하기">${window.OWNAV?OWNAV.ic("heart"):"♡"}</button></div></div>
-    ${f.length?`<dl class="facts">${f.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+    ${f.length?`<dl class="facts">${f.map(([k,v])=>k==="가는 길"?`<dt>${k}</dt><dd>${esc(v)}</dd>`:`<dt><mark class="hlm">${k}</mark></dt><dd><mark class="hlm">${esc(v)}</mark></dd>`).join("")}</dl>`:""}
     ${one?`<p class="one"><span>한 줄 평</span>${esc(one)}</p>`:""}
-    <details class="more"><summary>후기 자세히 · 상담 때 확인할 점</summary>
+    <details class="more"><summary><mark class="hlm">후기 자세히 · 상담 때 확인할 점</mark></summary>
     ${f2.length?`<dl class="facts">${f2.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
     ${hexBox(h)}
     ${(h.pros&&h.pros.length)||(h.checks&&h.checks.length)?`<div class="pc"><div class="p"><b>후기 좋은 점</b><ul>${(h.pros||[]).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>–</li>"}</ul></div><div class="c"><b>상담 때 확인할 점</b><ul>${(h.checks||[]).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>–</li>"}</ul></div></div>`:""}
