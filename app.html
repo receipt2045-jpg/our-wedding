@@ -701,9 +701,27 @@ function load() {
   use(fresh());
 }
 let _lastLocal = "";
-function save() { clearTimeout(_st); _st = setTimeout(() => { try { const d = snapshot(), c = coreOf(d); if (c !== _lastLocal) { localStorage.setItem(KEY, JSON.stringify(d)); _lastLocal = c; } storeOK = true; } catch (e) { storeOK = false; } }, 200); if (typeof cloudSave === "function") cloudSave(); }
+function save() { if (P && P.peek) return; clearTimeout(_st); _st = setTimeout(() => { try { const d = snapshot(), c = coreOf(d); if (c !== _lastLocal) { localStorage.setItem(KEY, JSON.stringify(d)); _lastLocal = c; } storeOK = true; } catch (e) { storeOK = false; } }, 200); if (typeof cloudSave === "function") cloudSave(); }
 
 // 예시 가계부 (처음 온 사람이 둘러보는 용도)
+// 로그인 전 첫 화면: 전국 평균 금액으로 채운 예시 가계부 (지출 내역 위주). 이 브라우저에도 저장 안 함
+function peekData(){
+  use(demoData());
+  const w=new Date(TODAY.getTime()+100*864e5),iso=d=>d.toISOString().slice(0,10);
+  Object.assign(P,{peek:true,region:"all",bride:"",groom:"",wed:iso(w)});
+  // 결혼 비용 페이지(cost.html)와 같은 숫자: 예식장·스드메는 소비자원 참가격 전국 계약 평균, 나머지는 듀오 2026 평균 → 합계 = 신혼집 빼고 전국 평균
+  const g=R.regions.find(r=>r.id==="all")||R.regions[0],nat=n=>((R.national||[]).find(x=>x.name===n)||{}).v||0,won=v=>Math.round(v*10000);
+  let nid=Math.max(...CATS.map(c=>c.id))+1;
+  ["예단","이바지"].forEach(n=>{if(!cat(n))CATS.push({id:nid++,big:"결혼식",mid:"예물",small:n,custom:true})});
+  const L=[["대관료",100,-8,"계약금"],["대관료",g.rental-100,-1,"잔금"],["식대",g.meal,0,"하객 식대"],["꽃장식",g.deco,-1,"기본 장식"],
+    ["패키지",100,-6,"스드메 계약금"],["패키지",g.sdm-100,-1,"스드메 잔금"],["반지",nat("예물"),-5,"예물"],["예단",nat("예단"),-4,""],["이바지",nat("이바지"),-1,""],
+    ["가전 패키지",nat("혼수"),-2,"혼수(가전·가구)"],["여행사 패키지",nat("신혼여행"),-3,"신혼여행"]];
+  MY={};P.autoB={};const pays=["공동 계좌","예신 카드","예랑 카드"];
+  EXP=L.filter(x=>x[1]>0).map(([c,a,m,memo],i)=>{MY[c]=(MY[c]||0)+won(a);
+    const d=new Date(w);if(m){d.setMonth(d.getMonth()+m);d.setDate(10+i)}const ds=iso(d);
+    return {d:ds,s:c,a:won(a),p:pays[i%3],st:ds<todayISO()?"완료":"예정",v:"",m:(memo?memo+" · ":"")+"전국 평균",r:false}}).sort((a,b)=>a.d<b.d?1:-1);
+  return snapshot();
+}
 function demoData() {
   let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const d = fresh();
@@ -846,7 +864,7 @@ function vHome(){
   const ddOf=d=>{const n=Math.round((new Date(d)-TODAY)/864e5);return n>0?`D-${n}`:n===0?"오늘":`${-n}일 지남`};
   return `
   <div class="ph"><h1>${names()}의 결혼 준비</h1><p>${wedText()} · <b>${ddText()}</b> · 지금은 <b>${stL(st)}</b> 단계예요${P.wed?"":' · <button class="linkb" data-go="set">예식일 적기</button>'}</p></div>
-  ${!CL.id&&SB?`<div class="lgbar"><div><b>배우자와 같이 쓰려면 로그인하세요</b><p>둘이 한 가계부에 같이 적고, 폰·PC 어디서든 이어서 봐요. 지금 적은 건 그대로 옮겨져요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
+  ${!CL.id&&SB?`<div class="lgbar"><div><b>로그인하고 써 주세요</b><p>지금은 이 브라우저에만 저장돼 있어요. 로그인하면 지금 적은 건 그대로 계정으로 옮겨지고, 폰·PC·배우자와 같이 써요.</p></div><button class="btn" data-act="login">구글로 로그인</button></div>`:""}
 
   <div class="grid g4">
     <div class="card kpi"><div class="l">우리 예산</div><div class="v">${man(tb)}</div><div class="s">${tb?"예산 탭 항목 합계":'<button class="linkb" data-go="budget">예산 적으러 가기 ›</button>'}</div></div>
@@ -913,15 +931,19 @@ function vHome(){
 /* ================= 화면: 시작 ================= */
 const regionOpts=()=>R.regions.map(r=>`<option value="${r.id}" ${r.id===P.region?"selected":""}>${r.name}</option>`).join("");
 function vStart(){
-  return `<div class="ph"><h1>우리 결혼 가계부를 시작해요</h1><p style="font-size:17px">혼자 쓸 땐 <b>로그인 없이</b> 바로 써요. 배우자와 <b>같이 쓸 때만</b> 로그인하면 돼요.</p><p class="mut" style="font-size:13px">로그인 전에는 적은 내용이 이 브라우저에만 저장돼요.</p></div>
+  if(SB&&!CL.id)return `<div class="ph"><h1>내 가계부는 로그인하고 써요</h1><p style="font-size:17px">로그인하면 폰·PC 어디서든 이어서 적고, 배우자와 같이 쓸 수 있어요.</p></div>
+  <div class="card start" style="max-width:560px">
+    <button class="btn wide" data-act="login">로그인하고 시작하기</button>
+    <button class="btn wide ghost" data-act="demo" style="margin-top:8px">다른 부부들은 얼마 쓰는지 먼저 보기</button>
+    <p class="mut" style="font-size:13px;margin:14px 0 0">게시판·가계부 어디에도 이름이나 메일은 보이지 않아요.</p>
+  </div>${foot()}`;
+  return `<div class="ph"><h1>우리 결혼 가계부를 시작해요</h1><p style="font-size:17px">${CL.id?"로그인돼 있어서 적은 내용은 <b>계정에</b> 저장돼요.":"적은 내용은 이 브라우저에 저장돼요."}</p></div>
   <div class="card start" style="max-width:560px">
     <label>예식일 <span class="mut">선택 · 아직 몰라도 괜찮아요</span></label>${wedPick("stW")}
     <label>결혼식 지역 <span class="mut">선택 · 예산 탭의 남들 평균을 이 지역 기준으로 보여줘요</span></label><select id="stR">${regionOpts()}</select>
     <div class="grid g2"><div><label>예신 호칭 <span class="mut">예비 신부 · 선택</span></label><input id="stB" placeholder="예신" value="${esc(P.bride)}"></div><div><label>예랑 호칭 <span class="mut">예비 신랑 · 선택</span></label><input id="stG" placeholder="예랑" value="${esc(P.groom)}"></div></div>
     <p class="mut" style="font-size:12px;margin:6px 0 0">호칭은 화면에 보일 이름이에요. 비워 두면 '예신'·'예랑'으로 나와요.</p>
-    <button class="btn wide" data-act="start" style="margin-top:20px">시작하기 <span class="tag y" style="margin-left:6px">추천</span></button>
-    <button class="btn wide ghost" data-act="demo" style="margin-top:8px">예시 가계부로 먼저 둘러보기</button>
-    <p class="mut" style="font-size:12px;margin:6px 0 0">처음이면 <b>시작하기</b>가 좋아요. 예시는 숫자가 다 채워진 화면을 구경만 하는 곳이에요.</p>
+    <button class="btn wide" data-act="start" style="margin-top:20px">시작하기</button>
     <p class="mut" style="font-size:13px;margin:14px 0 0">예산 항목 ${BASE_CATS.length}개와 할 일 ${TODO.length}개가 미리 들어 있어요. 금액만 채우면 돼요.</p>
   </div>${foot()}`;
 }
@@ -1603,7 +1625,8 @@ function render(){
   document.getElementById("mhead").innerHTML=`<div class="mtop"><a class="logo" href="./" style="padding:0;font-size:16px"><i></i>OUR WEDDING</a><div class="r">${names()}<br><b>${ddText()}</b></div></div>
     <div class="mtabs">${!CL.id&&SB?'<button class="mlogin" data-act="login">로그인</button>':""}${NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-go="${k}">${l}</button>`).join("")}<a href="cost.html">남들 평균</a><a href="board.html">가이드</a></div>`;
   const draft={};["fA","fV","fM","fD","fS"].forEach(id=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow")&&el.value)draft[id]=el.value});
-  document.getElementById("main").innerHTML=(P.demo?`<div class="demo"><span><b>예시 가계부</b>를 보고 있어요. 여기서 칸을 고쳐도 <b>내 가계부가 되지 않아요.</b> 내 걸 쓰려면 오른쪽 버튼을 눌러 주세요.</span><button class="btn" data-act="enddemo" style="padding:6px 12px">예시 지우고 내 가계부 시작</button></div>`
+  document.getElementById("main").innerHTML=(P.peek?`<div class="demo peek"><span><b>다른 부부들은 보통 이만큼 써요.</b> 전국 평균 금액으로 채운 예시예요(신혼집 빼고). 칸을 고쳐도 저장되지 않아요. <b>내 가계부로 쓰려면 로그인</b>해 주세요.</span><button class="btn" data-act="login" style="padding:6px 12px">로그인하고 내 가계부 쓰기</button></div>`
+    :P.demo?`<div class="demo"><span><b>예시 가계부</b>를 보고 있어요. 여기서 칸을 고쳐도 <b>내 가계부가 되지 않아요.</b> 내 걸 쓰려면 오른쪽 버튼을 눌러 주세요.</span><button class="btn" data-act="enddemo" style="padding:6px 12px">예시 지우고 내 가계부 시작</button></div>`
     :(!P.started&&S.view!=="home"&&S.view!=="set"?`<div class="demo"><span>아직 가계부를 시작하기 전이에요. 둘러봐도 괜찮고, <b>예식일만 적으면</b> 지금 할 일과 낼 돈을 골라 드려요.</span><button class="btn" data-go="home" style="padding:6px 12px">가계부 시작하기</button></div>`:""))+VIEWS[S.view]();
   document.getElementById("catlist").innerHTML=CATS.map(c=>`<option value="${esc(c.small)}">${c.big} · ${c.mid}</option>`).join("");
   if(!S.clearDraft)Object.entries(draft).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow"))el.value=v});S.clearDraft=false;
@@ -1691,8 +1714,8 @@ function acctCard(){
 function setState(t){CL.state=t;["cloudState","cloudState2"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t})}
 function dlgLogin(fromInvite){
   if(!CL.providers.length){openDlg(`<h3>로그인 준비 중이에요</h3><p class="mut">곧 카카오·네이버·구글로 로그인할 수 있어요. 그 전까지는 설정·백업 탭의 백업 파일로 기기를 옮기거나 상대와 나눠 주세요.</p><button class="btn wide" data-act="close">알겠어요</button>`);return}
-  openDlg(`<div style="text-align:center"><div class="mk"></div><h3 style="font-size:21px;margin:6px 0 8px">${fromInvite?"초대받은 가계부에 들어가려면<br>로그인해 주세요":"로그인하고 둘이 같이 쓰기"}</h3>
-    <p class="mut" style="margin:0 0 18px;font-size:14px">예랑·예신이 한 가계부를 같이 쓰고, 폰·PC 어디서든 이어서 적어요.<br>지금 이 브라우저에 적은 기록은 계정으로 옮겨져요.</p></div>
+  openDlg(`<div style="text-align:center"><div class="mk"></div><h3 style="font-size:21px;margin:6px 0 8px">${fromInvite?"초대받은 가계부에 들어가려면<br>로그인해 주세요":"로그인하고 내 가계부 쓰기"}</h3>
+    <p class="mut" style="margin:0 0 18px;font-size:14px">폰·PC 어디서든 이어서 적고, 예랑·예신이 한 가계부를 같이 써요.${P.started&&!P.demo?"<br>지금 이 브라우저에 적은 기록은 계정으로 옮겨져요.":""}</p></div>
     ${CL.providers.map(k=>`<button class="sns ${k==="kakao"?"k":k==="naver"?"n":""}" data-act="oauth" data-v="${k}">${PNAME[k]}로 시작하기</button>`).join("")}
     <p class="mut" style="font-size:12px;text-align:center;margin:12px 0 0">로그인하면 <a href="privacy.html" target="_blank">개인정보처리방침</a>에 동의하게 돼요.</p>`);
 }
@@ -1712,7 +1735,7 @@ async function cloudInit(){
   });
   const {data}=await SB.auth.getSession();
   if(data&&data.session){if(!CL.user){CL.user=data.session.user;await cloudStart();adminCheck()}}
-  else{render();if(getJoin())dlgLogin(true)}
+  else{if(!P.started||P.demo){use(peekData());if(!S.goSet)S.view="exp"}render();if(getJoin())dlgLogin(true)}
 }
 let _starting=false;
 async function cloudStart(){
@@ -1734,6 +1757,7 @@ async function cloudStart(){
       }}
     let r=await SB.rpc("my_ledger");if(r.error)throw r.error;
     let row=(r.data||[])[0];
+    const wasPeek=!!P.peek;
     let local=(P.started&&!P.demo)?snapshot():null;
     // 방금 합류했으면 상대 가계부를 이 브라우저 기록으로 덮어쓰지 않게: 이 브라우저 기록은 백업 파일로만 남김
     if(joined&&local){if(row&&row.data&&coreOf(local)!==coreOf(row.data))download(JSON.stringify(local),`ourwedding_이브라우저기록_${todayISO()}.json`,"application/json");local=null}
@@ -1747,7 +1771,9 @@ async function cloudStart(){
     }
     CL.id=row.id;CL.invite=row.invite_code;CL.members=row.members;
     if(row.data&&row.data.v)use(row.data);
-    P.demo=false;CL.last=coreOf(snapshot());CL.state="저장됨";
+    if(wasPeek&&P.peek)use(fresh());
+    if(wasPeek)S.view="home";
+    P.demo=false;P.peek=false;CL.last=coreOf(snapshot());CL.state="저장됨";
     subscribe();render();
   }catch(e){CL.state="연결 실패 · 이 브라우저에 저장 중";render()}
   finally{_starting=false}
@@ -1959,12 +1985,12 @@ document.addEventListener("click",e=>{
     case"addg":addGuest();break;
     case"todo":{const t=a.dataset.t;DONE.has(t)?DONE.delete(t):DONE.add(t);render();break;}
     case"stage":S.stage=v;render();break;
-    case"start":{const w=document.getElementById("stW"),tbd=document.querySelector('[data-tbd="stW"]');
+    case"start":{if(SB&&!CL.id){dlgLogin(false);break}const w=document.getElementById("stW"),tbd=document.querySelector('[data-tbd="stW"]');
       if(!tbd.checked&&w.value&&(w.value<WED_MIN||w.value>WED_MAX)){alert("예식일 날짜를 다시 확인해 주세요. 아직 모르면 '아직 미정'을 눌러 주세요.");w.focus();break}
       P.wed=tbd.checked?"":w.value;P.region=document.getElementById("stR").value;P.bride=document.getElementById("stB").value.trim();P.groom=document.getElementById("stG").value.trim();P.started=true;P.demo=false;
       const nf=fillAvg();render();window.scrollTo(0,0);if(nf)moneyNote(`${reg().name} 기준 평균으로 예산 ${nf}칸을 채웠어요 · 예산 탭에서 바로 고칠 수 있어요`);break;}
-    case"demo":use(demoData());S.view="home";render();window.scrollTo(0,0);break;
-    case"enddemo":if(confirm("예시를 지우고 빈 가계부로 시작할까요?")){use(fresh());S.view="home";render();window.scrollTo(0,0)}break;
+    case"demo":use(peekData());S.view="exp";render();window.scrollTo(0,0);break;
+    case"enddemo":if(P.peek){dlgLogin(false);break}if(confirm("예시를 지우고 빈 가계부로 시작할까요?")){use(fresh());S.view="home";render();window.scrollTo(0,0)}break;
     case"login":dlgLogin(false);break;
     case"oauth":if(v==="naver"){location.href=CONF.supabaseUrl+"/functions/v1/naver-login?redirect="+encodeURIComponent(location.origin+location.pathname);break}
       SB.auth.signInWithOAuth({provider:v,options:{redirectTo:location.origin+location.pathname}});break;
@@ -2106,7 +2132,7 @@ function addHallFromList(){
   document.body.appendChild(sc);
 }
 // ?go=sdm 처럼 들어오면 그 탭부터 보여줌 (가이드 글의 바로가기 버튼용)
-try{const u=new URL(location.href),g=u.searchParams.get("go");if(g&&NAV.some(n=>n[0]===g)){S.view=g;u.searchParams.delete("go");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
+try{const u=new URL(location.href),g=u.searchParams.get("go");if(g&&NAV.some(n=>n[0]===g)){S.view=g;S.goSet=true;u.searchParams.delete("go");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 render();
 if(window.PERKS)PERKS.load().then(()=>render());
 addHallFromList();
