@@ -217,6 +217,7 @@ footer a{color:var(--sub)}
 <div id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="ads.js"></script>
 <script src="config.js"></script>
 <script>
 (function(){
@@ -328,7 +329,7 @@ function guideList(L){                   // 검색할 때는 이 부분만 다�
     if(last && last.g===g) last.ps.push(p); else groups.push({g, ps:[p]}); }
   const row = p => `<button class="row" data-post="${p.id}"><div class="t"><span>${esc(p.title)}</span>${p.like_count?`<span class="lk">♥ ${p.like_count}</span>`:""}${p.comment_count?`<span class="cc">댓글 ${p.comment_count}</span>`:""}</div>${(p.tip||firstLine(p.body))?`<div class="m">${esc(p.tip||firstLine(p.body))}</div>`:""}</button>`;
   const cost = (!q && S.c==="전체") ? `<div class="grp">결혼 비용</div><div class="list"><a class="row" href="cost.html"><div class="t"><span>결혼 비용, 남들은 얼마 쓸까</span></div><div class="m">지역별 실제 계약 평균 · 예산 나눠 보기 · 예식장 · 월별 가격 비교</div></a></div>` : "";
-  return h + cost + groups.map(G => (G.g?`<div class="grp">${esc(G.g)}</div>`:"") + '<div class="list">' + G.ps.map(row).join("") + "</div>").join("");
+  return h + cost + groups.map((G, gi) => (gi===1&&window.OWADS?OWADS.slot("guide-1"):"") + (G.g?`<div class="grp">${esc(G.g)}</div>`:"") + '<div class="list">' + G.ps.map(row).join("") + "</div>").join("");
 }
 
 async function vQna(){

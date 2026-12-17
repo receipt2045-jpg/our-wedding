@@ -180,6 +180,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;font
   <div>운영 마이머니플랜 · 사업자등록번호 223-29-01904 · 문의 <a href="mailto:receipt2045@gmail.com">receipt2045@gmail.com</a></div>
 </div></footer>
 
+<script src="ads.js"></script>
 <script src="halls.js"></script>
 <script src="hex.js"></script>
 <script src="config.js"></script>
@@ -266,7 +267,7 @@ function draw(focus){
   document.getElementById("list").hidden=st.view==="map";document.getElementById("map").hidden=st.view!=="map";
   if(st.view==="map"){drawMap(xs,focus);return}
   document.getElementById("cnt").textContent=`${xs.length}곳`;
-  document.getElementById("list").innerHTML=xs.map(card).join("")||'<p class="empty">조건에 맞는 웨딩홀이 없어요</p>';
+  document.getElementById("list").innerHTML=xs.map((h,i)=>card(h)+((i+1)%5===0&&i<xs.length-1&&window.OWADS?OWADS.slot("halls-"+(i+1)/5):"")).join("")||'<p class="empty">조건에 맞는 웨딩홀이 없어요</p>';
 }
 const hallItem=h=>({k:"hall:"+h.id,t:h.name,s:[h.area,h.type].filter(Boolean).join(" · "),u:"halls.html#h-"+h.id,i:"hall"});
 document.addEventListener("click",e=>{
