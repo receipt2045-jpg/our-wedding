@@ -267,7 +267,7 @@ function draw(focus){
   document.getElementById("list").hidden=st.view==="map";document.getElementById("map").hidden=st.view!=="map";
   if(st.view==="map"){drawMap(xs,focus);return}
   document.getElementById("cnt").textContent=`${xs.length}곳`;
-  document.getElementById("list").innerHTML=xs.map((h,i)=>card(h)+((i+1)%5===0&&i<xs.length-1&&window.OWADS?OWADS.slot("halls-"+(i+1)/5):"")).join("")||'<p class="empty">조건에 맞는 웨딩홀이 없어요</p>';
+  document.getElementById("list").innerHTML=xs.map((h,i)=>card(h)+((i+1)%6===0&&i<xs.length-1&&window.OWADS?OWADS.slot("halls-"+(i+1)/6):"")).join("")||'<p class="empty">조건에 맞는 웨딩홀이 없어요</p>';
 }
 const hallItem=h=>({k:"hall:"+h.id,t:h.name,s:[h.area,h.type].filter(Boolean).join(" · "),u:"halls.html#h-"+h.id,i:"hall"});
 document.addEventListener("click",e=>{
