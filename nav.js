@@ -33,7 +33,7 @@
     trash: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/>',
   };
   const ic = (n, cls) => `<svg class="owi ${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || I.book}</svg>`;
-  const TABS = [["home", "홈", "./"], ["hall", "웨딩홀", "halls.html"], ["book", "가이드", "board.html"], ["heart", "찜한 것", "mine.html"]];
+  const TABS = [["home", "홈", "./"], ["hall", "웨딩홀", "halls.html"], ["hanbok", "스드메", "app.html?go=sdm"], ["book", "가이드", "board.html"], ["heart", "찜한 것", "mine.html"]];
   const KEY = { home: "home", cost: "book", halls: "hall", guide: "book", mine: "heart" };
 
   const css = `
@@ -60,7 +60,7 @@
 @media (max-width:860px){
   .ownav .tb{display:none}
   .ownav .in{height:54px}
-  .owbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #E6E6E6;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+  .owbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #E6E6E6;height:calc(60px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
   .owbar a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;color:#8B909B;text-decoration:none}
   .owbar a svg{width:23px;height:23px}
   .owbar a.on{color:#1C1F26;font-weight:800}
