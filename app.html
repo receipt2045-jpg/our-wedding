@@ -444,6 +444,13 @@ tr.newrow .pickbtn{background:#fff}
 .mtabs .mlogin{flex:0 0 auto;border:1px solid var(--accd);background:var(--acc);padding:7px 14px;font-size:15px;font-weight:800}
 .invite{display:flex;gap:6px;margin:6px 0}
 .invite input{flex:1;min-width:0}
+.joinbox{display:flex;gap:16px;align-items:center;border:1px solid var(--accl);background:#FFFCEC;padding:14px;margin:6px 0 4px}
+.joinbox .qr{width:132px;height:132px;flex:none;background:#fff;display:grid;place-items:center}
+.joinbox .qr svg{width:100%;height:100%;display:block}
+.joinbox .jn{min-width:0;text-align:left}
+.joinbox .jn p{margin:0 0 6px;font-size:13px}
+.joinbox .num{text-align:left;font-size:28px;font-weight:800;letter-spacing:2px;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+@media (max-width:420px){.joinbox{flex-direction:column;align-items:stretch}.joinbox .qr{align-self:flex-start}.joinbox .qr{width:150px;height:150px}}
 /* ---------- 스드메 견적 ---------- */
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
 #app.mo .qgrid{grid-template-columns:1fr}
@@ -1584,6 +1591,7 @@ function render(){
   if(S.focusNew){S.focusNew=false;const f=document.getElementById("fSbtn")||document.getElementById("fS");if(f)f.focus();}
   else if(fk){const el=document.querySelector(`[data-fk="${fk}"]`);if(el&&el!==document.activeElement){el.focus();try{el.select()}catch(e){}}}
   if(S.mode==="mo")document.documentElement.style.setProperty("--mh",document.getElementById("mhead").offsetHeight+"px");
+  drawQR();
   save();
 }
 
@@ -1598,7 +1606,7 @@ function dlgBasis(){openDlg(`<h3>어느 지역 평균과 비교할까요?</h3><d
 /* ================= 계정: 로그인하면 둘이 같이 · 어느 기기에서든 ================= */
 const CONF=window.OW_CONF||{};
 let SB=null;try{if(window.supabase&&CONF.supabaseUrl)SB=window.supabase.createClient(CONF.supabaseUrl,CONF.supabaseKey,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){SB=null}
-const CL={providers:[],user:null,id:null,invite:"",members:0,state:"",last:"",ch:null,t:null};
+const CL={providers:[],user:null,id:null,invite:"",members:0,state:"",last:"",ch:null,t:null,num:"",numUntil:0};
 const PNAME={kakao:"카카오",naver:"네이버",google:"구글"};
 // 서버는 키 순서를 바꿔 돌려주므로, 키를 정렬해서 비교 (saved 시각은 빼고)
 const stab=v=>Array.isArray(v)?"["+v.map(stab).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stab(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);
@@ -1615,18 +1623,48 @@ function acctBox(){
   if(SB)return `<button class="loginbtn" data-act="login">둘이 같이 쓰기<small>구글로 로그인</small></button><div class="acct">지금은 이 브라우저에만 저장돼요</div>`;
   return "기록은 이 브라우저에만 저장돼요";
 }
+const joinBox=()=>`<label>상대에게 받은 숫자 6자리가 있으면</label>
+    <div class="invite"><input id="joinNum" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="예: 482913"><button class="btn" data-act="joinnum" style="padding:0 14px">들어가기</button></div>`;
+const numLeft=()=>Math.max(0,Math.ceil((CL.numUntil-Date.now())/60000));
+function inviteBox(){
+  const live=CL.num&&CL.numUntil>Date.now();
+  return `<label>상대방 들어오게 하기</label>
+    <div class="joinbox"><div class="qr" id="invQR" title="폰 카메라로 찍으면 초대 링크가 열려요"></div>
+      <div class="jn"><p class="mut">상대 폰 카메라로 QR을 찍거나, 상대가 가계부 <b>설정</b>에서 이 숫자를 넣으면 돼요</p>
+        ${live?`<div class="num" aria-label="초대 번호">${CL.num.slice(0,3)} ${CL.num.slice(3)}</div><p class="mut" id="numLeft">${numLeft()}분 동안 쓸 수 있어요</p><button class="linkb" data-act="newnum">새 번호 받기</button>`
+              :`<button class="btn" data-act="newnum">숫자 6자리 받기</button>${CL.num?'<p class="mut">30분이 지나 번호가 끝났어요</p>':""}`}</div></div>
+    <label>카톡으로 보낼 링크</label>
+    <div class="invite"><input readonly value="${esc(inviteLink())}" id="invLink"><button class="btn" data-act="copyinv" style="padding:0 14px">복사</button></div>
+    <button class="linkb" data-act="newinv">링크·QR 새로 만들기</button> <span class="mut" style="font-size:12px">(예전 링크·QR은 못 쓰게 돼요)</span>`;
+}
+// QR 그리기 (qrcode-generator, 처음 필요할 때만 불러옴)
+let _qrLib=null;
+function drawQR(){const el=document.getElementById("invQR");if(!el||!CL.invite)return;
+  const url=inviteLink();if(el.dataset.u===url)return;
+  const go=()=>{try{const q=qrcode(0,"M");q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});el.dataset.u=url}catch(e){el.textContent=""}};
+  if(window.qrcode)return go();
+  _qrLib=_qrLib||new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  _qrLib.then(go,()=>{el.innerHTML='<span class="mut" style="font-size:12px">QR을 못 불러왔어요</span>'});
+}
+setInterval(()=>{const e=document.getElementById("numLeft");if(!e)return;if(CL.numUntil<=Date.now())render();else e.textContent=numLeft()+"분 동안 쓸 수 있어요"},20000);
+// 받은 6자리로 들어가기: 로그인 전이면 로그인부터, 로그인했으면 다시 불러오면서 합류 (초대 링크와 같은 길)
+function joinNumber(){const i=document.getElementById("joinNum");const c=(i&&i.value||"").replace(/\D/g,"");
+  if(c.length!==6){setMsg("숫자 6자리를 넣어 주세요.");if(i)i.focus();return}
+  try{sessionStorage.setItem("ow-join",c)}catch(e){}
+  if(!CL.user){dlgLogin(true);return}
+  location.reload();
+}
 function acctCard(){
   if(!SB)return "";
   if(!CL.id)return `<div class="card set"><h2>계정 · 둘이 같이 쓰기</h2>
     <p class="mut" style="font-size:14px">로그인하면 예랑·예신이 한 가계부를 같이 쓰고, 폰·PC 어디서든 이어서 적어요. 지금 이 브라우저에 적은 기록은 계정으로 옮겨져요.</p>
-    <button class="btn wide" data-act="login">로그인하기</button></div>`;
+    <button class="btn wide" data-act="login">로그인하기</button>
+    ${joinBox()}<p class="mut" style="font-size:12px;margin:4px 0 0">번호를 넣으면 로그인한 뒤 상대 가계부로 들어가요.</p></div>`;
   const two=CL.members>=2;
   return `<div class="card set"><h2>계정 · 둘이 같이 쓰기</h2>
     <p class="mut" style="font-size:14px;margin:0 0 6px"><b style="color:var(--ink)">${esc(userName())}</b> 계정으로 로그인했어요 · <span id="cloudState2">${esc(CL.state||"저장됨")}</span></p>
     ${two?'<p style="font-size:15px;margin:10px 0">두 사람이 이 가계부를 같이 쓰고 있어요. 한 사람이 적으면 상대 화면에도 바로 반영돼요.</p>'
-      :`<label>상대방 초대 링크 <span class="mut">카톡으로 보내면 같은 가계부로 들어와요</span></label>
-      <div class="invite"><input readonly value="${esc(inviteLink())}" id="invLink"><button class="btn" data-act="copyinv" style="padding:0 14px">복사</button></div>
-      <button class="linkb" data-act="newinv">링크 새로 만들기</button> <span class="mut" style="font-size:12px">(예전 링크는 못 쓰게 돼요)</span>`}
+      :inviteBox()+joinBox()}
     <button class="btn wide ghost" data-act="logout" style="margin-top:14px">로그아웃</button>
     <button class="btn wide ghost" data-act="delme" style="color:var(--red)">탈퇴하기</button>
     <p class="mut" style="font-size:12px">로그아웃하면 이 기기에서는 기록이 지워지고, 다시 로그인하면 불러와요. 탈퇴하면 계정과 기록이 바로 지워져요(같이 쓰던 상대의 가계부는 남아요).</p></div>`;
@@ -1662,15 +1700,24 @@ async function cloudStart(){
   if(_starting||!SB)return;_starting=true;
   try{
     setState("불러오는 중");
-    const code=getJoin();
+    const code=getJoin();let joined=false;
     if(code){try{sessionStorage.removeItem("ow-join")}catch(e){}
       if(confirm("초대받은 가계부에 들어갈까요?\n들어가면 둘이 같은 가계부를 함께 써요.\n(이 계정에 따로 적던 가계부가 있었다면 초대받은 가계부로 바뀌어요.)")){
-        const {error}=await SB.rpc("join_ledger",{p_code:code});
-        if(error)alert(/full/.test(error.message)?"이 가계부에는 이미 두 사람이 들어가 있어요.":/invalid/.test(error.message)?"초대 링크가 바뀌었거나 잘못됐어요. 새 링크를 받아 주세요.":"합류하지 못했어요. 다시 시도해 주세요.");
+        if(/^\d{6}$/.test(code)){
+          const {data,error}=await SB.rpc("join_by_number",{p_code:code});
+          const M={invalid:"번호가 맞지 않아요. 상대 화면의 숫자 6자리를 다시 확인해 주세요.",expired:"30분이 지나 끝난 번호예요. 상대에게 새 번호를 받아 주세요.",full:"이 가계부에는 이미 두 사람이 들어가 있어요.",limit:"번호를 여러 번 틀렸어요. 1시간 뒤에 다시 넣거나, QR·링크로 들어와 주세요."};
+          if(error)alert("합류하지 못했어요. 다시 시도해 주세요.");else if(data==="ok")joined=true;else alert(M[data]||"합류하지 못했어요. 다시 시도해 주세요.");
+        }else{
+          const {error}=await SB.rpc("join_ledger",{p_code:code});
+          if(error)alert(/full/.test(error.message)?"이 가계부에는 이미 두 사람이 들어가 있어요.":/invalid/.test(error.message)?"초대 링크가 바뀌었거나 잘못됐어요. 새 링크를 받아 주세요.":"합류하지 못했어요. 다시 시도해 주세요.");
+          else joined=true;
+        }
       }}
     let r=await SB.rpc("my_ledger");if(r.error)throw r.error;
     let row=(r.data||[])[0];
-    const local=(P.started&&!P.demo)?snapshot():null;
+    let local=(P.started&&!P.demo)?snapshot():null;
+    // 방금 합류했으면 상대 가계부를 이 브라우저 기록으로 덮어쓰지 않게: 이 브라우저 기록은 백업 파일로만 남김
+    if(joined&&local){if(row&&row.data&&coreOf(local)!==coreOf(row.data))download(JSON.stringify(local),`ourwedding_이브라우저기록_${todayISO()}.json`,"application/json");local=null}
     if(!row){
       const c=await SB.rpc("create_ledger",{p_data:local||fresh()});if(c.error)throw c.error;
       row=((await SB.rpc("my_ledger")).data||[])[0];
@@ -1766,6 +1813,7 @@ document.addEventListener("focusin",e=>{const t=e.target;
 // 마우스로 눌러 들어오면 손 뗄 때 브라우저가 선택을 풀고 커서를 중간에 둠 → 첫 글자가 중간에 들어가던 것 막기
 document.addEventListener("mouseup",e=>{const t=e.target;if(t&&t._selUp){t._selUp=false;e.preventDefault();try{t.select()}catch(x){}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(t&&t._selUp)t._selUp=false},true);
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="joinNum"&&e.key==="Enter"&&!e.isComposing){e.preventDefault();joinNumber()}});
 // 하객: 이름 치고 Enter면 바로 추가, 이름 칸에 다시 커서(측은 방금 고른 그대로) → 연달아 입력
 function addGuest(){const g=document.getElementById("gN");const n=g?g.value.trim():"";if(!n){if(g)g.focus();return}const side=document.getElementById("gS").value;S.gAdd=side;
   GUESTS.unshift({name:n,side,prev:false,inv:false,close:false,plus:0,memo:"",aDay:0,aGift:0,aHow:""});S.gside="전체";render();
@@ -1902,6 +1950,8 @@ document.addEventListener("click",e=>{
     case"oauth":if(v==="naver"){location.href=CONF.supabaseUrl+"/functions/v1/naver-login?redirect="+encodeURIComponent(location.origin+location.pathname);break}
       SB.auth.signInWithOAuth({provider:v,options:{redirectTo:location.origin+location.pathname}});break;
     case"copyinv":{const l=inviteLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>setMsg("초대 링크를 복사했어요. 카톡으로 보내 주세요."),()=>{const i=document.getElementById("invLink");i.select();document.execCommand("copy");setMsg("초대 링크를 복사했어요.")});break;}
+    case"newnum":(async()=>{const {data,error}=await SB.rpc("new_join_number",{p_id:CL.id});if(error){setMsg("번호를 못 만들었어요. 다시 눌러 주세요.");return}CL.num=data.code;CL.numUntil=new Date(data.until).getTime();render()})();break;
+    case"joinnum":joinNumber();break;
     case"newinv":(async()=>{const {data,error}=await SB.rpc("new_invite_code",{p_id:CL.id});if(!error){CL.invite=data;render();setMsg("새 링크를 만들었어요. 예전 링크는 이제 못 써요.")}})();break;
     case"logout":if(confirm("로그아웃할까요? 이 기기에서는 기록이 지워지고, 다시 로그인하면 불러와요."))signOutAll();break;
     case"delme":if(confirm("탈퇴하면 계정과 가계부 기록이 바로 지워져요. 같이 쓰던 상대의 가계부는 남아요.\n탈퇴할까요?")&&confirm("되돌릴 수 없어요. 정말 탈퇴할까요?")){(async()=>{const {error}=await SB.rpc("delete_me");if(error){alert("탈퇴하지 못했어요. 다시 시도해 주세요.");return}await signOutAll();alert("탈퇴했어요. 그동안 써 주셔서 고마워요.")})()}break;
