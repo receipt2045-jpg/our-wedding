@@ -269,5 +269,6 @@ draw();
 (function(){const m=location.hash.match(/^#h-(.+)$/);if(!m)return;const el=document.getElementById("h-"+decodeURIComponent(m[1]));if(el){setTimeout(()=>{el.scrollIntoView({block:"start"});window.scrollBy(0,-120);el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)},50)}})();
 if(window.PERKS)PERKS.load().then(l=>{if(l.length)draw()});
 </script>
+<script src="count.js" defer></script>
 </body>
 </html>

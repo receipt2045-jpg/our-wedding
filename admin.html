@@ -77,6 +77,22 @@ table.ck td.n{text-align:right;font-variant-numeric:tabular-nums}
 .gate{max-width:420px;margin:60px auto;border:1px solid var(--line);padding:24px;text-align:center}
 .mut{color:var(--muted)}
 .help{background:#FAFAF7;border-left:3px solid var(--accd);padding:10px 12px;font-size:13px;color:var(--sub);margin-bottom:14px}
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.vgrid.sm{grid-template-columns:repeat(3,1fr)}
+.vt{border:1px solid var(--line);padding:14px 16px}
+.vt.big{background:var(--accs);border-color:var(--accl)}
+.vt .l{font-size:13px;color:var(--sub)}
+.vt .v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.vt.big .v{font-size:36px}
+.vt .s{font-size:12px;color:var(--muted)}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line);padding-top:18px}
+.vb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
+.vb i{display:block;width:100%;background:var(--accl);min-height:1px}
+.vb .num{font-size:10px;color:var(--sub);font-variant-numeric:tabular-nums}
+.vb .dl{position:absolute;bottom:-18px;font-size:10px;color:var(--muted);white-space:nowrap}
+.vb:nth-child(odd) .dl{visibility:hidden}
+.vbars{margin-bottom:24px}
+@media (max-width:700px){.vgrid.sm{grid-template-columns:repeat(2,1fr)}.vt.big .v{font-size:28px}.vb .dl{visibility:hidden}.vb:nth-child(5n) .dl{visibility:visible}.vb .num{display:none}}
 </style>
 </head>
 <body>
@@ -95,7 +111,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const $=id=>document.getElementById(id);
 const HALLN=((window.OW_HALLS||{}).items||[]).map(h=>h.name);
 const VENN=[...new Set(((window.OW_VENDORS||{}).rows||[]).map(r=>r.v))];
-const ST={tab:"inq",inqF:"new",sel:null,perkSel:null,edit:null,inq:[],perks:[],clicks:[],reps:[],rpT:{},
+const ST={tab:"vis",us:null,inqF:"new",sel:null,perkSel:null,edit:null,inq:[],perks:[],clicks:[],reps:[],rpT:{},
   leads:[],vps:[],crs:[],views:[],ldF:"new",ldV:"",ldSel:null,vEdit:null,crEdit:null,month:new Date(Date.now()+9*36e5).toISOString().slice(0,7)};
 const INQ_ST={new:"새 신청",live:"혜택 올림",done:"처리 끝",rejected:"거절"},PK_ST={draft:"초안",live:"올라감",paused:"내림"};
 const isHttp=u=>/^https?:\/\//i.test(String(u||""));   // javascript: 같은 주소는 링크로 만들지 않음
@@ -108,6 +124,7 @@ async function boot(){
     $("login").onclick=()=>SB.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});return}
   $("who").innerHTML=`${esc(u.email)} <button class="btn" id="out" style="padding:4px 10px">로그아웃</button>`;$("out").onclick=async()=>{await SB.auth.signOut();location.reload()};
   if(u.email!==ADMIN){$("main").innerHTML=`<div class="gate">이 계정(${esc(u.email)})은 운영자가 아니에요.<br>운영자 계정으로 다시 로그인해 주세요.</div>`;return}
+  try{localStorage.setItem("ow-nocount","1")}catch(e){}   // 운영자 브라우저는 방문자 수에 안 셈
   await reload();
 }
 async function reload(){
@@ -117,6 +134,7 @@ async function reload(){
     SB.from("perk_clicks").select("perk_id,place,at").gte("at",new Date(Date.now()-180*864e5).toISOString()).limit(20000)]);
   if(a.error||b.error){$("main").innerHTML=`<p class="mut">불러오지 못했어요: ${esc((a.error||b.error).message)}</p>`;return}
   ST.inq=a.data||[];ST.perks=b.data||[];ST.clicks=(c.data||[]);
+  const us=await SB.rpc("usage_stats");ST.us=us.error?{err:us.error.message}:us.data;
   await loadLeads();await loadReps();draw();
 }
 // 신고와 신고된 글·댓글 내용 (신고는 처리하면 지워서, 남아 있는 것 = 처리할 것)
@@ -130,8 +148,33 @@ async function loadReps(){
 }
 function draw(){
   const nNew=ST.inq.filter(x=>x.status==="new").length;
-  $("main").innerHTML=`<div class="tabs"><button class="${ST.tab==="inq"?"on":""}" data-tab="inq">제휴 신청${nNew?`<span class="badge">${nNew}</span>`:""}</button><button class="${ST.tab==="perk"?"on":""}" data-tab="perk">혜택 관리 <span class="mut" style="font-size:12px">${ST.perks.filter(p=>p.status==="live").length}개 올라감</span></button><button class="${ST.tab==="ck"?"on":""}" data-tab="ck">클릭 수</button><button class="${ST.tab==="rep"?"on":""}" data-tab="rep">게시판 신고${repGroups().length?`<span class="badge">${repGroups().length}</span>`:""}</button><button class="${ST.tab==="lead"?"on":""}" data-tab="lead">상담 신청${ST.leads.filter(x=>x.status==="new").length?`<span class="badge">${ST.leads.filter(x=>x.status==="new").length}</span>`:""}</button><button class="${ST.tab==="vp"?"on":""}" data-tab="vp">업체 페이지</button><button class="${ST.tab==="cr"?"on":""}" data-tab="cr">크리에이터·정산</button></div><div id="body"></div>`;
-  ({inq:drawInq,perk:drawPerk,ck:drawClicks,rep:drawReps,lead:drawLead,vp:drawVP,cr:drawCr})[ST.tab]();
+  $("main").innerHTML=`<div class="tabs"><button class="${ST.tab==="vis"?"on":""}" data-tab="vis">방문자${ST.us&&!ST.us.err?` <span class="mut" style="font-size:12px">오늘 ${ST.us.today}</span>`:""}</button><button class="${ST.tab==="inq"?"on":""}" data-tab="inq">제휴 신청${nNew?`<span class="badge">${nNew}</span>`:""}</button><button class="${ST.tab==="perk"?"on":""}" data-tab="perk">혜택 관리 <span class="mut" style="font-size:12px">${ST.perks.filter(p=>p.status==="live").length}개 올라감</span></button><button class="${ST.tab==="ck"?"on":""}" data-tab="ck">클릭 수</button><button class="${ST.tab==="rep"?"on":""}" data-tab="rep">게시판 신고${repGroups().length?`<span class="badge">${repGroups().length}</span>`:""}</button><button class="${ST.tab==="lead"?"on":""}" data-tab="lead">상담 신청${ST.leads.filter(x=>x.status==="new").length?`<span class="badge">${ST.leads.filter(x=>x.status==="new").length}</span>`:""}</button><button class="${ST.tab==="vp"?"on":""}" data-tab="vp">업체 페이지</button><button class="${ST.tab==="cr"?"on":""}" data-tab="cr">크리에이터·정산</button></div><div id="body"></div>`;
+  ({vis:drawVis,inq:drawInq,perk:drawPerk,ck:drawClicks,rep:drawReps,lead:drawLead,vp:drawVP,cr:drawCr})[ST.tab]();
+}
+// ---------- 방문자 수 (supabase/usage.sql, count.js) ----------
+function drawVis(){
+  const u=ST.us,n=x=>Number(x||0).toLocaleString("ko-KR");
+  if(!u||u.err){$("body").innerHTML=`<div class="help">방문자 수를 불러오지 못했어요.${u&&u.err?" ("+esc(u.err)+")":""}<br>Supabase에서 <b>supabase/usage.sql</b>을 한 번 실행해야 숫자가 쌓이기 시작해요.</div>`;return}
+  const days=(u.daily||[]),max=Math.max(1,...days.map(d=>d.v));
+  const md=s=>{const [,m,d]=String(s).split("-");return (+m)+"/"+(+d)};
+  const tile=(l,v,s,big)=>`<div class="vt${big?" big":""}"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:""}</div>`;
+  $("body").innerHTML=`<div class="help">브라우저마다 하루 한 번만 세요. 같은 사람이 폰과 PC로 오면 2명으로 세져요. 이름·IP는 남기지 않아요.${u.since?` <b>${md(u.since)}</b>부터 셌어요.`:""} 이 운영자 화면에 로그인한 브라우저는 세지 않아요.</div>
+  <div class="vgrid">
+    ${tile("오늘 방문자",n(u.today),`어제 ${n(u.yesterday)} · 처음 온 사람 ${n(u.today_new)}`,1)}
+    ${tile("누적 방문자",n(u.total),`날마다 온 사람 수를 다 더한 값`,1)}
+  </div>
+  <div class="vgrid sm">
+    ${tile("한 번이라도 온 사람",n(u.people),"같은 사람은 1명")}
+    ${tile("최근 7일",n(u.d7),"겹치는 사람 빼고")}
+    ${tile("최근 30일",n(u.d30),"겹치는 사람 빼고")}
+    ${tile("오늘 가계부 연 사람",n(u.today_app),"")}
+    ${tile("가계부에 적어 본 사람",n(u.writers),"로그인 안 한 사람 포함")}
+    ${tile("로그인한 가계부",n(u.ledgers),`둘이 같이 쓰는 곳 ${n(u.couples)} · 7일 안에 고친 곳 ${n(u.ledgers_7d)}`)}
+  </div>
+  <h3 style="font-size:15px;margin:22px 0 8px">최근 30일 방문자</h3>
+  <div class="vbars">${days.map(d=>`<div class="vb" title="${md(d.day)} 방문 ${d.v} · 가계부 ${d.app} · 처음 ${d.new}"><span class="num">${d.v||""}</span><i style="height:${Math.round(d.v/max*100)}%"></i><span class="dl">${md(d.day)}</span></div>`).join("")}</div>
+  <table class="ck" style="margin-top:18px"><tr><th>날짜</th><th class="n">방문자</th><th class="n">가계부 연 사람</th><th class="n">처음 온 사람</th></tr>
+  ${days.slice().reverse().filter(d=>d.v||d.new).map(d=>`<tr><td>${md(d.day)}</td><td class="n"><b>${n(d.v)}</b></td><td class="n">${n(d.app)}</td><td class="n">${n(d.new)}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">아직 쌓인 기록이 없어요.</td></tr>'}</table>`;
 }
 // ---------- 게시판 신고 ----------
 function repGroups(){
