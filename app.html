@@ -307,6 +307,9 @@ select.sm{border:1px solid var(--line);border-radius:8px;padding:5px 6px;backgro
 .mini:hover{background:var(--acc);border-color:var(--acc)}
 .todo .it{align-items:flex-start}
 .todo .cb{margin-top:2px}
+#app.mo .todo .cb{width:36px;height:36px;font-size:20px;border-radius:9px;margin-top:0;position:relative}
+#app.mo .todo .cb::after{content:"";position:absolute;inset:-4px}
+#app.mo .todo .it{gap:12px}
 
 /* ---------- 테마 공통 ---------- */
 .ph h1,.logo,.card h2,.headline,#dlg h3,.couple .d{font-family:var(--hf)}
