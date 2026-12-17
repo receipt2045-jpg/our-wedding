@@ -68,6 +68,42 @@ a{color:inherit}
 .side-foot button{width:100%;border:1px dashed #DDDDDD;background:#fff;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px;color:var(--ink)}
 
 #mhead{display:none}
+.mtabw{position:relative}
+.mtabw::after,.mtabw::before{position:absolute;top:0;bottom:1px;width:46px;display:flex;align-items:center;pointer-events:none;font-size:22px;color:var(--sub);padding-bottom:6px;box-sizing:border-box}
+.mtabw::after{content:"›";right:0;justify-content:flex-end;padding-right:8px;background:linear-gradient(90deg,rgba(255,255,255,0),var(--bg) 55%)}
+.mtabw::before{content:"‹";left:0;z-index:1;justify-content:flex-start;padding-left:8px;background:linear-gradient(270deg,rgba(255,255,255,0),var(--bg) 55%);display:none}
+.mtabw.end::after{display:none}.mtabw.st::before{display:flex}
+/* 폰 지출 추가 카드 */
+.mqa{border:1px solid var(--accl);background:var(--accs);padding:12px;margin:0 0 14px}
+.mqa .mqh{font-weight:800;font-size:15px;margin:0 0 8px}
+.mqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mqg label{display:grid;gap:4px;font-size:12px;color:var(--sub);margin:0;min-width:0}
+.mqg label.w{grid-column:1/-1}
+.mqg label small{color:var(--muted);font-size:12px}
+.mqg input,.mqg select{font:inherit;font-size:16px;border:1px solid var(--line);background:#fff;padding:9px 8px;border-radius:0;width:100%;min-width:0;box-sizing:border-box;color:var(--ink);height:44px}
+.mqa .more{display:none}.mqa.op .more{display:grid}
+.mqa .mqb{display:flex;gap:8px;margin-top:10px;align-items:center}
+.mqa .mqb .btn{flex:1;min-height:46px;font-size:16px}
+.mqa .mqb .lk{font:inherit;font-size:13px;border:0;background:none;color:var(--sub);text-decoration:underline;padding:10px 4px;cursor:pointer}
+.mqa .msg{font-size:13px;margin:8px 0 0;color:var(--acct)}
+.mqa .msg.red{color:var(--red)}
+@media (max-width:768px){.fabw{bottom:calc(76px + env(safe-area-inset-bottom))}}
+/* 폰: 엄지로 누르기 편하게 */
+#app.mo .x{min-width:40px;min-height:40px;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+#app.mo .cphotos .x{width:36px;height:36px;min-width:0;min-height:0;font-size:18px}
+#app.mo .pills button{min-height:40px}
+#app.mo #main input:not([type=checkbox]):not([type=radio]):not([type=hidden]),#app.mo #main select{min-height:40px}
+#app.mo .qslot .pick2,#app.mo .linkb,#app.mo .foot a{min-height:40px;display:inline-flex;align-items:center}
+#app.mo .qslot .pick2{padding:0 2px}
+#app.mo #main button:not(.cb):not(.x):not(.sxb){min-height:40px}
+#app.mo #main a.more,#app.mo #main button.more{display:inline-flex;align-items:center;min-height:40px}
+#app.mo sup.src{font-size:12px}
+#app.mo #main small{font-size:max(12px,1em*.8)}
+#app.mo .distbar .me,#app.mo .distbar .lb,#app.mo .vtab td small,#app.mo .cols .c span,#app.mo .cgrp button small,#app.mo .pickbtn small,#app.mo .rate,#app.mo td.insc small,#app.mo table.mxl td .tag,#app.mo [style*="font-size:11px"]{font-size:12px!important}
+#app.mo .cols .c em{font-size:12px}
+#app.mo .distbar{margin-bottom:40px}#app.mo .distbar .lb{white-space:normal;width:64px;text-align:center;line-height:1.3;word-break:keep-all}
+#app.mo .mtabs button,#app.mo .mtabs a,#app.mo .mtabs .mlogin{min-height:40px;display:inline-flex;align-items:center}
+@media (min-width:769px){.owbar{display:none!important}body{padding-bottom:0!important}}
 #app.mo #mhead{display:block;position:sticky;top:0;z-index:20;background:var(--bg)}
 .mtop{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
 .mtop .r{font-size:13px;color:var(--sub);text-align:right;line-height:1.3}
@@ -687,6 +723,7 @@ tr.newrow .pickbtn{background:#fff}
 <script src="vendors.js"></script>
 <script src="hex.js"></script>
 <script src="perks-ui.js"></script>
+<script src="nav.js"></script>
 <script>
 /* ================= 데이터 ================= */
 const RAW = [["결혼식", "인사", "첫인사 식사"], ["결혼식", "인사", "첫인사 선물"], ["결혼식", "인사", "상견례 식사"], ["결혼식", "인사", "상견례 선물"], ["결혼식", "인사", "청첩장"], ["결혼식", "인사", "청첩장 모임"], ["결혼식", "인사", "주선자"], ["결혼식", "웨딩홀", "대관료"], ["결혼식", "웨딩홀", "식대"], ["결혼식", "웨딩홀", "와인"], ["결혼식", "웨딩홀", "꽃장식"], ["결혼식", "스드메", "패키지"], ["결혼식", "스드메", "스튜디오 추가금"], ["결혼식", "스드메", "드레스 추가금"], ["결혼식", "스드메", "메이크업 추가금"], ["결혼식", "스드메", "예복"], ["결혼식", "스드메", "구두"], ["결혼식", "스드메", "부케"], ["결혼식", "본식진행", "헬퍼비"], ["결혼식", "본식진행", "사회자"], ["결혼식", "본식진행", "축하 무대"], ["결혼식", "본식진행", "스냅"], ["결혼식", "본식진행", "영상"], ["결혼식", "혼주", "한복"], ["결혼식", "혼주", "양복"], ["결혼식", "혼주", "메이크업"], ["결혼식", "예물", "반지"], ["결혼식", "예물", "가방"], ["결혼식", "예물", "시계"], ["결혼식", "관리", "마사지"], ["결혼식", "관리", "시술"], ["결혼식", "관리", "네일"], ["결혼식", "관리", "머리"], ["결혼식", "하객", "교통비"], ["결혼식", "하객", "답례품"], ["신혼여행", "신혼여행", "여행사 패키지"], ["신혼여행", "신혼여행", "항공권"], ["신혼여행", "신혼여행", "숙소"], ["신혼여행", "신혼여행", "경비"], ["신혼여행", "신혼여행", "선물"], ["혼수", "가전", "가전 패키지"], ["혼수", "가구", "침실"], ["혼수", "가구", "거실"], ["혼수", "가구", "서재"], ["혼수", "가구", "주방"], ["혼수", "가구", "생활용품"], ["혼수", "가구", "침구"], ["혼수", "가구", "식기류"], ["신혼집", "인테리어", "벽지"], ["신혼집", "인테리어", "타일"], ["신혼집", "인테리어", "샷시"], ["신혼집", "집", "계약금"], ["신혼집", "집", "중도금"], ["신혼집", "집", "잔금"], ["신혼집", "집", "보증금"], ["신혼집", "집", "세금"], ["신혼집", "집", "법무사비"], ["신혼집", "집", "부동산중개비"]];  // [대분류, 중분류, 소분류]
@@ -829,7 +866,7 @@ const WED_MIN = "2025-01-01", WED_MAX = "2099-12-31";   // 위 끝은 잘못 친
 // 시작 화면은 날짜 칸을 열어 두고, 설정은 예식일이 비어 있으면 '미정'에 체크된 채로 보여줌
 const wedPick = id => { const tbd = id === "setW" && !P.wed; return `<div class="wedpick"><input type="date" id="${id}" min="${WED_MIN}" max="${WED_MAX}" value="${P.wed}" ${tbd ? "disabled" : ""}><label class="tbd"><input type="checkbox" data-tbd="${id}" ${tbd ? "checked" : ""}> 아직 미정</label></div>`; };
 const dday = () => { const w = wedDate(); return w ? Math.round((w - TODAY) / 864e5) : null; };
-const S = {mode: innerWidth<760?"mo":"pc", view:"home", big:"결혼식", ef:"전체", gside:"전체", gshow:30, stage:null, st:"완료", pay:"공동 계좌"};
+const S = {mode: innerWidth<=768?"mo":"pc", view:"home", big:"결혼식", ef:"전체", gside:"전체", gshow:30, stage:null, st:"완료", pay:"공동 계좌"};
 
 /* ================= 계산 ================= */
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
@@ -1265,7 +1302,7 @@ function vExp(){
       r:sel("r",[["y","받음"],["n","안 받음"]],"전체")}})();
   const tp=sum(EXP.filter(e=>e.st==="완료"),e=>e.a),tq=sum(EXP.filter(e=>e.st==="예정"),e=>e.a);
   const leftOf=s=>{const b=MY[s]||0;return b?b-paid(s)-plan(s):null};
-  let body;
+  let body,mqaTop="";
   if(S.mode==="pc"){
     const opt=v=>PAY.map(p=>`<option ${p===v?"selected":""}>${p}</option>`).join("");
     const stOpt=v=>`<option value="완료" ${v==="완료"?"selected":""}>냈어요</option><option value="예정" ${v==="예정"?"selected":""}>낼 예정</option>`;
@@ -1302,6 +1339,16 @@ function vExp(){
     const mxfPanel=`${S.mxf?`<div class="mxf">${[["달",FX.d],["항목",FX.s],["금액",FX.a],["결제 수단",FX.p],["할부",FX.n],["업체",FX.v],["현금영수증",FX.r],["메모",FX.m]].map(([l,h])=>`<label><span>${l}</span>${h}</label>`).join("")}</div>`:""}`;
     const mxf=mxfBtn+mxfPanel;
     const mv=S.mview||"tbl";
+    const Q=S.qd||{},qsel=(v,o)=>o.map(([a,b])=>`<option value="${esc(a)}" ${a===v?"selected":""}>${esc(b)}</option>`).join("");
+    const mqa=`<div class="mqa${S.qop?" op":""}"><div class="mqh">지출 추가</div><div class="mqg">
+      <label>날짜<input id="qD" type="date" value="${esc(Q.qD||todayISO())}"></label>
+      <label>금액<input id="qA" inputmode="numeric" placeholder="예: 150만" value="${esc(Q.qA||"")}"></label>
+      <label class="w">항목<select id="qS"><option value="">항목 고르기</option>${[...new Set(CATS.map(c=>c.big))].map(b=>`<optgroup label="${esc(b)}">${CATS.filter(c=>c.big===b).map(c=>`<option ${c.small===(Q.qS??S.newS)?"selected":""}>${esc(c.small)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label>결제 수단<select id="qP">${qsel(Q.qP||S.pay,PAY.map(p=>[p,p]))}</select></label>
+      <label>상태<select id="qSt">${qsel(Q.qSt||S.st,[["완료","냈어요"],["예정","낼 예정"]])}</select></label>
+      <label class="more">업체<input id="qV" placeholder="선택" value="${esc(Q.qV||"")}"></label>
+      <label class="more">메모<input id="qM" placeholder="계약금, 잔금 등" value="${esc(Q.qM||"")}"></label>
+    </div><div class="mqb"><button class="btn" data-act="maddexp">추가</button>${S.qop?"":'<button class="lk" data-act="qop">업체·메모</button>'}</div>${S.qmsg?`<p class="msg${S.qmsg.red?" red":""}">${S.qmsg.t}</p>`:""}</div>`;S.qmsg=null;
     const tog=`<div style="display:flex;align-items:flex-start">${mxfBtn}<span class="mvtslot"></span></div>${mxfPanel}`;
     const bigsAll=[...new Set(CATS.map(c=>c.big))];
     const sOpt=v=>(cat(v)?"":`<option selected>${esc(v)}</option>`)+bigsAll.map(b=>`<optgroup label="${esc(b)}">${CATS.filter(c=>c.big===b).map(c=>`<option ${c.small===v?"selected":""}>${esc(c.small)}</option>`).join("")}</optgroup>`).join("");
@@ -1319,11 +1366,11 @@ function vExp(){
         <td><button class="mxmore" data-act="editexp" data-i="${i}" aria-label="자세히 · 지우기">⋯</button></td></tr>`}).join("")).join("");
       return `<p class="mut" style="font-size:13px;margin:0 0 6px">칸을 누르면 바로 고칠 수 있어요. 옆으로 밀면 날짜·결제 수단·업체·메모도 있어요. 지우기는 맨 끝 ⋯</p><div class="mtw"><table class="mxl ed"><thead><tr><th class="c1">항목</th><th class="num">금액</th><th>날짜</th><th>상태</th><th>결제 수단</th><th>할부</th><th>업체</th><th>메모</th><th></th></tr></thead><tbody>${rowsT||'<tr><td colspan="9" class="mut" style="text-align:center;padding:20px">적은 지출이 없어요</td></tr>'}${fl.length?`<tr class="tot"><td class="c1">합계 · ${fl.length}줄</td><td class="num">${man(sum(fl,e=>e.a))}</td><td colspan="7"></td></tr>`:""}</tbody></table></div>`};
     const mvt=`<div class="mvt"><button class="${mv==="tbl"?"on":""}" data-act="mview" data-v="tbl">표</button><button class="${mv==="card"?"on":""}" data-act="mview" data-v="card">카드</button></div>`;
-    if(mv==="tbl"){body=tog.replace('<span class="mvtslot"></span>',mvt)+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+tbl()+fab();}
+    mqaTop=mqa;if(mv==="tbl"){body=tog.replace('<span class="mvtslot"></span>',mvt)+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+tbl()+fab();}
     else body=tog.replace('<span class="mvtslot"></span>',mvt)+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+'<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k==="all"?(X.a==="desc"?"큰 금액부터":"작은 금액부터"):`${k.slice(0,4)}년 ${+k.slice(5)}월`}</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${X.a?monLabel(e.d.slice(0,7))+" ":""}${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
   }
   return `<div class="ph"><h1>지출</h1><p>돈 낼 때마다 <b>한 줄</b>. 계약금·잔금처럼 아직 안 낸 돈은 <b>낼 예정</b>으로 적어 두세요.</p><span class="unitnote">금액은 원 단위예요 · 150만, 1500000 둘 다 돼요</span></div>
-  <div class="grid g3" style="margin-bottom:14px">
+  ${mqaTop}<div class="grid g3" style="margin-bottom:14px">
     <div class="card kpi"><div class="l">냈어요</div><div class="v">${man(tp)}</div></div>
     <div class="card kpi"><div class="l">낼 예정</div><div class="v">${man(tq)}</div></div>
     <div class="card kpi hl"><div class="l">전부 합치면</div><div class="v">${man(tp+tq)}</div></div>
@@ -1722,7 +1769,10 @@ function render(){
       <a class="navlink" href="cost.html">남들은 얼마 쓸까 ›</a><a class="navlink" href="halls.html">웨딩홀 리스트 ›</a><a class="navlink" href="board.html">결혼 준비 가이드 ›</a><a class="navlink" href="board.html?b=qna">묻고 답하기 ›</a>${CL.admin?`<a class="adm" href="admin.html">운영자 페이지${CL.newInq?` · 새 제휴 신청 ${CL.newInq}건`:""}${CL.newRep?` · 게시판 신고 ${CL.newRep}건`:""} ›</a>`:""}</div>
     <div class="side-foot">${acctBox()}</div>`;
   document.getElementById("mhead").innerHTML=`<div class="mtop"><a class="logo" href="./" style="padding:0;font-size:16px"><i></i>OUR WEDDING</a><div class="r">${names()}<br><b>${ddText()}</b></div></div>
-    <div class="mtabs">${!CL.id&&SB?'<button class="mlogin" data-act="login">로그인</button>':""}${NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-go="${k}">${l}</button>`).join("")}<a href="cost.html">남들 평균</a><a href="board.html">가이드</a></div>`;
+    <div class="mtabw"><div class="mtabs" id="mtabs">${!CL.id&&SB?'<button class="mlogin" data-act="login">로그인</button>':""}${NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-go="${k}">${l}</button>`).join("")}<a href="cost.html">남들 평균</a></div></div>`;
+  if(!document.getElementById("owbar")&&window.OWNAV)document.body.insertAdjacentHTML("beforeend",'<nav class="owbar" id="owbar" aria-label="메뉴"></nav>');
+  const ob=document.getElementById("owbar");if(ob&&window.OWNAV)ob.innerHTML=[["home","홈","./"],["hall","웨딩홀","halls.html"],["hanbok","스드메","app.html?go=sdm","sdm"],["book","가이드","board.html"],["heart","찜한 것","mine.html"]].map(([k,l,h,g])=>`<a href="${h}"${g?` data-go="${g}"`:""} class="${g&&S.view===g?"on":""}">${OWNAV.ic(k)}${l}</a>`).join("");
+  if(S.qreset)S.qreset=false;else{const q={};document.querySelectorAll(".mqa [id]").forEach(el=>q[el.id]=el.value);if(Object.keys(q).length)S.qd=q;}
   const draft={};["fA","fV","fM","fD","fS"].forEach(id=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow")&&el.value)draft[id]=el.value});
   document.getElementById("main").innerHTML=(P.peek?`<div class="demo peek"><span><b>다른 부부들은 보통 이만큼 써요.</b> 전국 평균 금액으로 채운 예시예요(신혼집 빼고). 칸을 고쳐도 저장되지 않아요. <b>내 가계부로 쓰려면 로그인</b>해 주세요.</span><button class="btn" data-act="login" style="padding:6px 12px">로그인하고 내 가계부 쓰기</button></div>`
     :P.demo?`<div class="demo"><span><b>예시 가계부</b>를 보고 있어요. 여기서 칸을 고쳐도 <b>내 가계부가 되지 않아요.</b> 내 걸 쓰려면 오른쪽 버튼을 눌러 주세요.</span><button class="btn" data-act="enddemo" style="padding:6px 12px">예시 지우고 내 가계부 시작</button></div>`
@@ -1731,7 +1781,11 @@ function render(){
   if(!S.clearDraft)Object.entries(draft).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&el.closest("tr.newrow"))el.value=v});S.clearDraft=false;
   if(S.focusNew){S.focusNew=false;const f=document.getElementById("fSbtn")||document.getElementById("fS");if(f)f.focus();}
   else if(fk){const el=document.querySelector(`[data-fk="${fk}"]`);if(el&&el!==document.activeElement){el.focus();try{el.select()}catch(e){}}}
-  if(S.mode==="mo")document.documentElement.style.setProperty("--mh",document.getElementById("mhead").offsetHeight+"px");
+  if(S.mode==="mo"){const mh=document.getElementById("mhead"),mt=mh.querySelector(".mtop"),tb=document.getElementById("mtabs");
+    mh.style.top=-(mt?mt.offsetHeight:0)+"px";document.documentElement.style.setProperty("--mh",(mh.offsetHeight-(mt?mt.offsetHeight:0))+"px");
+    if(tb){const w=tb.parentElement,fx=()=>{w.classList.toggle("st",tb.scrollLeft>4);w.classList.toggle("end",tb.scrollLeft+tb.clientWidth>=tb.scrollWidth-4)};
+      tb.scrollLeft=S.mtx||0;const on=tb.querySelector(".on");if(on&&(on.offsetLeft<tb.scrollLeft||on.offsetLeft+on.offsetWidth>tb.scrollLeft+tb.clientWidth-40))tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;
+      tb.onscroll=()=>{S.mtx=tb.scrollLeft;fx()};fx();}}
   drawQR();
   document.querySelectorAll(".cashsc").forEach(el=>{if(el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,+el.dataset.nowx-24)});
   save();
@@ -2042,7 +2096,7 @@ function readExp(){
 }
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");
-  if(g){const v=g.dataset.go;S.view=v;S.stage=null;S.cs=null;closeDlg();render();window.scrollTo(0,0);return}
+  if(g){if(g.tagName==="A")e.preventDefault();const v=g.dataset.go;S.view=v;S.stage=null;S.cs=null;closeDlg();render();window.scrollTo(0,0);return}
   const pc=e.target.closest("[data-pkchip]");if(pc&&document.getElementById("app")){e.preventDefault();S.view="perks";S.pkCat="전체";render();setTimeout(()=>{const el=document.getElementById("pk-"+pc.dataset.pkchip);if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else window.scrollTo(0,0)},0);return}
   const a=e.target.closest("[data-act]");if(!a)return;
   const v=a.dataset.v;
@@ -2071,6 +2125,13 @@ document.addEventListener("click",e=>{
     case"delcat":{const c=CATS.find(x=>String(x.id)===a.dataset.id);if(!c)break;const n=EXP.filter(x=>x.s===c.small).length;
       if(n){alert(`'${c.small}' 항목으로 적은 지출이 ${n}건 있어요. 그 지출의 항목을 먼저 바꿔 주세요.`);break}
       if(!confirm(`직접 만든 '${c.small}' 항목을 지울까요?`))break;CATS.splice(CATS.indexOf(c),1);delete MY[c.small];if(S.newS===c.small)S.newS="";render();break;}
+    case"qop":{const q={};document.querySelectorAll(".mqa [id]").forEach(el=>q[el.id]=el.value);S.qd=q;S.qop=true;render();break;}
+    case"maddexp":{const g=id=>document.getElementById(id),s=g("qS").value,am=parseMoney(g("qA").value,"won"),dd=g("qD").value?parseDate(g("qD").value):todayISO();
+      if(!cat(s)){S.qmsg={t:"어디에 쓴 돈인지 항목을 골라 주세요.",red:1};render();document.getElementById("qS").focus();break}
+      if(!am){S.qmsg={t:"금액을 적어 주세요. 예: 150만",red:1};render();document.getElementById("qA").focus();break}
+      if(!dd){S.qmsg={t:"날짜를 다시 골라 주세요.",red:1};render();break}
+      const x={d:dd,s,a:am,p:g("qP").value,st:g("qSt").value,v:g("qV").value,m:g("qM").value,r:false,n:0};
+      S.pay=x.p;S.st=x.st;S.newS=s;EXP.unshift(x);S.qd={qD:x.d,qP:x.p,qSt:x.st};S.qreset=true;S.qop=false;S.qmsg={t:`${esc(x.s)} ${man(x.a)} 추가했어요.`};render();break;}
     case"addexp":{const x=readExp();if(!x)return;S.pay=x.p;S.st=x.st;EXP.unshift(x);S.clearDraft=true;const inDlg=!!a.closest("#dlg");closeDlg();S.focusNew=!inDlg;render();toast(`<b>${x.s} ${man(x.a)}</b> 추가했어요. 홈·예산·할일에 바로 반영됐어요.`);break;}
     case"saveexp":{const x=readExp();if(!x)return;Object.assign(EXP[+a.dataset.i],x);closeDlg();render();break;}
     case"editexp":{const i=+a.dataset.i,e=EXP[i];S.st=e.st;S.pay=e.p;S.pkTarget="form";pkFrom(e.s);openDlg(`<h3>지출 고치기</h3>`+expForm(true),true);
@@ -2214,7 +2275,7 @@ function onKey(t,key,shift,pd){
   if(n){n.focus();try{n.select()}catch(e){}}else t.blur();
 }
 
-addEventListener("resize",()=>{const m=innerWidth<760?"mo":"pc";if(m!==S.mode){S.mode=m;render()}});
+addEventListener("resize",()=>{const m=innerWidth<=768?"mo":"pc";if(m!==S.mode){S.mode=m;render()}});
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const d=JSON.parse(e.newValue),c=coreOf(d);if(c===coreOf(snapshot()))return;_lastLocal=c;
   if(editingNow()){S.pendLocal=d;return}use(d);render()}catch(err){}});
 function addHallFromList(){

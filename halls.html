@@ -145,6 +145,21 @@ mark.hlm{background:linear-gradient(transparent 50%,#FFF0A6 50%);color:inherit;p
 .why .pl{color:var(--green)}.why .ck{color:var(--acct);font-weight:700}
 .mine{font-size:11px;color:var(--sub);display:flex;gap:10px;margin-top:2px}
 .mine span{display:flex;align-items:center;gap:4px}
+/* 폰: 엄지로 누르기 편하게 */
+@media (max-width:768px){
+  .lvl{gap:2px}
+  .lvl button{min-height:38px;align-items:center;padding:6px 8px;font-size:13px}
+  .rvx .hd span,.mine,.tag{font-size:12px}
+  .links{flex-wrap:wrap;gap:6px}
+  .links a,.links button{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;font-size:13px;border:1px solid var(--line);background:#fff;text-decoration:none;color:var(--ink)}
+  .foot2{font-size:13px}
+  .src summary{display:inline-flex;align-items:center;min-height:40px}
+  .add{display:inline-flex;align-items:center;min-height:40px}
+  .ph .cr{font-size:12px;min-height:36px;display:inline-flex;align-items:center;padding:0 12px}
+  main details>summary{padding-top:12px;padding-bottom:12px}
+  .src li a{display:inline-block;padding:8px 0}
+  main small{font-size:max(12px,1em*.8)}
+}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0 40px;font-size:13px;color:var(--muted);line-height:1.7}
 </style>
 </head>
