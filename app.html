@@ -329,6 +329,11 @@ tr.plan .ce{background:transparent}
 /* 엑셀처럼: 칸마다 선, 후보 목록 */
 table.xl{border-collapse:collapse}
 table.xl th{background:#F7F7F5;border:1px solid #E6E6E3;font-size:12px}
+table.xl tr.frow th{background:#fff;padding:4px 5px;font-weight:400}
+.xflt{width:100%;min-width:0;font:inherit;font-size:12px;padding:4px 5px;border:1px solid #E6E6E3;background:#fff;color:#8B909B;border-radius:0}
+.xflt.on{border-color:var(--accd);background:var(--acc2);color:var(--ink);font-weight:700}
+.xfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accl);background:var(--acc2);padding:8px 12px;margin:0 0 8px;font-size:14px}
+.xfbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;padding:5px 10px;cursor:pointer}
 table.xl td{border:1px solid #EDEDEA}
 table.xl tr:not(.newrow):not(.big):not(.grp):hover td{background:#FFFDF2}
 table.xl.bud td.num{white-space:nowrap}
@@ -1093,9 +1098,10 @@ const insNote=e=>{const n=insN(e);if(!n)return"";const ym=(e.d||todayISO()).slic
 function cashPlan(){
   const now=todayISO().slice(0,7),M={};
   const put=(ym,kind,amt,e,note)=>{const m=(M[ym]=M[ym]||{one:0,ins:0,items:[]});m[kind]+=amt;m.items.push({kind,amt,e,note})};
-  const late={amt:0,n:0};   // 날짜가 지났는데 아직 '낼 예정'인 것 — 이번 달 필요한 돈에 넣지 않고 따로 보여 줌
+  const late={amt:0,n:0},PD={};const paidAdd=(ym,a)=>{PD[ym]=(PD[ym]||0)+a};   // 날짜가 지났는데 아직 '낼 예정'인 것 — 이번 달 필요한 돈에 넣지 않고 따로 보여 줌
   EXP.forEach(e=>{const ym=(e.d||todayISO()).slice(0,7),n=insN(e);
-    if(n){const per=e.a/n;for(let i=0;i<n;i++){const m=addMon(ym,i);if(m>=now)put(m,"ins",per,e,`할부 ${i+1}/${n}`)}}
+    if(n){const per=e.a/n;for(let i=0;i<n;i++){const m=addMon(ym,i);if(m>=now)put(m,"ins",per,e,`할부 ${i+1}/${n}`);else paidAdd(m,per)}}
+    else if(e.st==="완료"&&ym<now)paidAdd(ym,e.a)
     else if(e.st==="예정"){if((e.d||todayISO())<todayISO()){late.amt+=e.a;late.n++}else put(ym,"one",e.a,e,"한 번에")}});
   const keys=Object.keys(M).sort(),wed=P.wed?P.wed.slice(0,7):null;
   let last=keys.length?keys[keys.length-1]:now;if(wed&&wed>last&&wed>=now)last=wed;
@@ -1103,7 +1109,10 @@ function cashPlan(){
   const tot=ym=>M[ym]?M[ym].one+M[ym].ins:0;
   const peak=months.reduce((a,b)=>tot(b)>tot(a)?b:a,months[0]);
   const after=wed?months.filter(m=>m>wed).reduce((t,m)=>t+(M[m]?M[m].ins:0),0):0;
-  return {now,M,months,tot,peak,wed,after,last,late};
+  // 그래프용: 낸 돈이 있는 지난달(최대 12달 전)부터
+  const pk=Object.keys(PD).filter(k=>k<now&&k>=addMon(now,-12)).sort();
+  const cmonths=[];for(let ym=pk.length?pk[0]:now;ym<now;ym=addMon(ym,1))cmonths.push(ym);
+  return {now,M,months,tot,peak,wed,after,last,late,PD,cmonths:cmonths.concat(months)};
 }
 function cashKpis(c,link){
   const {now,M,tot,peak,wed,after,last,late}=c;
@@ -1114,18 +1123,27 @@ function cashKpis(c,link){
   </div>`;
 }
 function cashChart(c){
-  const {months,M,tot,peak,wed}=c;if(!months.length||!months.some(tot))return'<p class="empty">낼 예정 돈이나 카드 할부를 적으면 달마다 필요한 돈이 그려져요.</p>';
-  const W=960,H=290,L=58,Rr=8,T=22,B=42,cw=(W-L-Rr)/months.length,bw=Math.min(36,cw*.62),mx=Math.max(...months.map(tot)),step=mx>2e7?1e7:mx>8e6?5e6:mx>3e6?1e6:5e5,yTop=Math.ceil(mx/step)*step||step,y=v=>T+(H-T-B)*(1-v/yTop);
+  const {M,tot,peak,wed,PD,now}=c,months=c.cmonths||c.months;
+  const all=ym=>(PD[ym]||0)+(ym>=now?tot(ym):0);
+  if(!months.length||!months.some(all))return'<p class="empty">낼 예정 돈이나 카드 할부를 적으면 달마다 필요한 돈이 그려져요.</p>';
+  const W=960,H=330,L=58,Rr=8,T=34,B=66,cw=(W-L-Rr)/months.length,bw=Math.min(40,cw*.62),mx=Math.max(...months.map(all)),step=mx>2e7?1e7:mx>8e6?5e6:mx>3e6?1e6:5e5,yTop=Math.ceil(mx/step)*step||step,y=v=>T+(H-T-B)*(1-v/yTop);
+  const sh=v=>{const m=Math.round(v/1e4);return m>=1e4?(m/1e4).toFixed(1).replace(/\.0$/,"")+"억":m.toLocaleString()+"만"};
+  const fs=months.length>14?10:12;
   let g="";for(let k=0;k<=yTop;k+=step)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(k).toFixed(1)}" y2="${y(k).toFixed(1)}" stroke="#EEEEEE"/><text x="${L-8}" y="${y(k).toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="12" fill="#8B909B">${k?(k/1e4).toLocaleString()+"만":"0"}</text>`;
-  months.forEach((ym,i)=>{const x=L+cw*i+(cw-bw)/2,o=M[ym]?M[ym].one:0,n=M[ym]?M[ym].ins:0,cx=(x+bw/2).toFixed(1);
+  const nowX=months.indexOf(now);
+  if(nowX>0)g+=`<rect x="${L}" y="${T}" width="${(cw*nowX).toFixed(1)}" height="${H-T-B}" fill="#FAFAF8"/><text x="${(L+cw*nowX/2).toFixed(1)}" y="${T-18}" text-anchor="middle" font-size="11" fill="#8B909B">이미 낸 돈</text>`;
+  let prev=null;
+  months.forEach((ym,i)=>{const past=ym<now,pd=PD[ym]&&past?PD[ym]:0,o=!past&&M[ym]?M[ym].one:0,n=!past&&M[ym]?M[ym].ins:0,t=pd+o+n,x=L+cw*i+(cw-bw)/2,cx=(x+bw/2).toFixed(1);
     if(ym===wed)g+=`<line x1="${cx}" x2="${cx}" y1="${T-8}" y2="${H-B}" stroke="#D9B300" stroke-width="2" stroke-dasharray="5 4"/><text x="${cx}" y="${T-12}" text-anchor="middle" font-size="12" font-weight="700" fill="#3A3200">예식</text>`;
-    if(o)g+=`<rect x="${x.toFixed(1)}" y="${y(o).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0)-y(o)).toFixed(1)}" fill="#2a78d6"/>`;
-    if(n){const yb=o?y(o)-2:y(0),h=y(0)-y(n);g+=`<rect x="${x.toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="#eb6834"/>`}
-    if(ym===peak&&tot(ym))g+=`<text x="${cx}" y="${(y(tot(ym))-(o&&n?10:8)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#1C1F26">${man(tot(ym))}</text>`;
-    g+=`<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${ym===wed?"#3A3200":"#4F5563"}" font-weight="${ym===wed?800:400}">${+ym.slice(5)}월</text>`;
+    let yb=y(0);const seg=(v,col)=>{if(!v)return;const h=y(0)-y(v);g+=`<rect x="${x.toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`;yb-=h};
+    seg(pd,"#B9BDC6");seg(o,"#2a78d6");seg(n,"#eb6834");
+    g+=`<text x="${cx}" y="${(t?yb-6:y(0)-6).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="${ym===peak&&t?800:600}" fill="${t?"#1C1F26":"#B9BDC6"}">${t?sh(t):"0"}</text>`;
+    g+=`<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="12" fill="${ym===wed?"#3A3200":ym===now?"#1C1F26":"#4F5563"}" font-weight="${ym===wed||ym===now?800:400}">${+ym.slice(5)}월${ym===now?" (이번 달)":""}</text>`;
     if(i===0||ym.slice(5)==="01")g+=`<text x="${cx}" y="${H-B+31}" text-anchor="middle" font-size="11" fill="#8B909B">${ym.slice(0,4)}</text>`;
-    g+=`<rect x="${(L+cw*i).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H-T-B}" fill="transparent" data-cashm="${ym}"><title>${monLabel(ym)} · ${man(tot(ym))} (한 번에 ${man(o)} · 할부 ${man(n)})</title></rect>`});
-  return `<div class="cashlg"><span><i style="background:#2a78d6"></i>한 번에 낼 돈</span><span><i style="background:#eb6834"></i>할부로 나갈 돈</span>${wed?'<span><i style="width:14px;height:0;border-top:2px dashed #D9B300"></i>예식</span>':""}</div>
+    if(prev!=null){const d=t-prev;g+=`<text x="${cx}" y="${H-B+48}" text-anchor="middle" font-size="${fs-1}" font-weight="700" fill="${d>0?"#D64545":d<0?"#2E8B57":"#B9BDC6"}">${d>0?"▲ "+sh(d):d<0?"▼ "+sh(-d):"–"}</text>`}
+    prev=t;
+    g+=`<rect x="${(L+cw*i).toFixed(1)}" y="${T}" width="${cw.toFixed(1)}" height="${H-T-B}" fill="transparent" data-cashm="${ym}"><title>${monLabel(ym)} · ${man(t)}${pd?` (이미 낸 돈 ${man(pd)})`:` (한 번에 ${man(o)} · 할부 ${man(n)})`}</title></rect>`});
+  return `<div class="cashlg">${months[0]<now?'<span><i style="background:#B9BDC6"></i>이미 낸 돈</span>':""}<span><i style="background:#2a78d6"></i>한 번에 낼 돈</span><span><i style="background:#eb6834"></i>할부로 나갈 돈</span>${wed?'<span><i style="width:14px;height:0;border-top:2px dashed #D9B300"></i>예식</span>':""}<span style="margin-left:auto"><b style="color:#D64545">▲</b>/<b style="color:#2E8B57">▼</b> 지난달보다 늘어난·줄어든 돈</span></div>
     <svg class="cashsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="월별로 필요한 돈">${g}</svg>`;
 }
 function cashList(c){
@@ -1188,7 +1206,15 @@ function expForm(m){
   </div><div class="hint" id="fH">항목을 고르면 대분류·중분류와 이 항목 남은 예산이 바로 보여요.</div></div>`;
 }
 function vExp(){
-  const fl=EXP.map((e,i)=>({...e,i})).filter(e=>S.ef==="전체"||(S.ef==="냈어요"?e.st==="완료":e.st==="예정"));
+  const X=S.xf||(S.xf={});
+  let fl=EXP.map((e,i)=>({...e,i})).filter(e=>S.ef==="전체"||(S.ef==="냈어요"?e.st==="완료":e.st==="예정"));
+  // 표 머리 필터: 날짜(달)·항목(큰 분류/항목)·결제 수단·할부·업체·메모·현금영수증, 금액은 정렬
+  fl=fl.filter(e=>(!X.d||(e.d||"").startsWith(X.d))
+    &&(!X.s||(X.s.startsWith("big:")?((cat(e.s)||{}).big===X.s.slice(4)):e.s===X.s))
+    &&(!X.p||e.p===X.p)&&(!X.n||(X.n==="ins"?insN(e)>0:!insN(e)))
+    &&(!X.v||(X.v==="-"?!e.v:e.v===X.v))&&(!X.m||(e.m||"").includes(X.m))&&(!X.r||(X.r==="y"?!!e.r:!e.r)));
+  if(X.a)fl.sort((a,b)=>X.a==="desc"?b.a-a.a:a.a-b.a);
+  const xOn=Object.values(X).some(Boolean)||S.ef!=="전체";
   const tp=sum(EXP.filter(e=>e.st==="완료"),e=>e.a),tq=sum(EXP.filter(e=>e.st==="예정"),e=>e.a);
   const leftOf=s=>{const b=MY[s]||0;return b?b-paid(s)-plan(s):null};
   let body;
@@ -1218,10 +1244,23 @@ function vExp(){
       <td class="num pad ${l<0?'red b':''}">${l==null?'<span class="mut">예산 없음</span>':man(l)}</td>
       <td><button class="x" data-act="delexp" data-i="${i}" title="이 줄 지우기">×</button></td></tr>`}).join("");
     body=`<div class="hint" id="fH" style="margin:0 0 8px">엑셀처럼 쓰면 돼요. 옆 칸은 <b>Tab</b>·<b>←→</b>, 위아래는 <b>↑↓</b>·<b>Enter</b>. 맨 위 <b>빈 입력 줄</b>(날짜가 오늘로 채워진 줄)에 날짜·항목·금액을 치고 <b>Enter</b>면 한 줄 추가. 항목은 글자를 치면 후보가 떠요. 날짜는 <b>10.15</b>처럼만 쳐도 돼요. 엑셀에서 여러 줄을 복사해 맨 위 입력 줄에 붙여 넣으면 한 번에 들어가요.</div>
-    <div class="tw"><table class="xl"><thead><tr><th>날짜</th><th>항목</th><th class="num">금액 (원)</th><th>결제 수단</th><th>할부</th><th>상태</th><th>업체</th><th>메모</th><th>현금영수증</th><th class="num">이 항목 남은 예산</th><th></th></tr></thead><tbody>${newRow}${rows}</tbody></table></div>`;
+    ${xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> / 전체 ${EXP.length}줄 · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:""}
+    <div class="tw"><table class="xl"><thead><tr><th>날짜</th><th>항목</th><th class="num">금액 (원)</th><th>결제 수단</th><th>할부</th><th>상태</th><th>업체</th><th>메모</th><th>현금영수증</th><th class="num">이 항목 남은 예산</th><th></th></tr>
+    ${(()=>{const u=a=>[...new Set(a)].filter(x=>x!==""&&x!=null);
+      const sel=(k,opts,ph,cur)=>{const v=cur!==undefined?cur:(X[k]||"");return `<select class="xflt${v?" on":""}" data-xflt="${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([o,l])=>`<option value="${esc(o)}" ${v===o?"selected":""}>${esc(l)}</option>`).join("")}</select>`};
+      const used=u(EXP.map(e=>e.s)),bigs=u(used.map(x=>(cat(x)||{}).big));
+      return `<tr class="frow"><th>${sel("d",u(EXP.map(e=>(e.d||"").slice(0,7))).sort().reverse().map(m=>[m,monLabel(m)]),"모든 달")}</th>
+      <th>${sel("s",[...bigs.map(b=>["big:"+b,b+" 전체"]),...used.map(x=>[x,x])],"모든 항목")}</th>
+      <th>${sel("a",[["desc","큰 금액부터"],["asc","작은 금액부터"]],"정렬 안 함")}</th>
+      <th>${sel("p",u(EXP.map(e=>e.p)).map(x=>[x,x]),"모든 수단")}</th>
+      <th>${sel("n",[["one","일시불"],["ins","할부"]],"전체")}</th>
+      <th>${sel("st",[["냈어요","냈어요"],["낼 예정","낼 예정"]],"전체",S.ef==="전체"?"":S.ef)}</th>
+      <th>${sel("v",[...u(EXP.map(e=>e.v)).map(x=>[x,x]),["-","업체 미정"]],"모든 업체")}</th>
+      <th><input class="xflt${X.m?" on":""}" data-xflt="m" value="${esc(X.m||"")}" placeholder="메모에서 찾기" aria-label="메모에서 찾기"></th>
+      <th>${sel("r",[["y","받음"],["n","안 받음"]],"전체")}</th><th></th><th></th></tr>`})()}</thead><tbody>${newRow}${rows}</tbody></table></div>`;
   } else {
     const byM={};[...fl].sort((a,b)=>a.d<b.d?1:-1).forEach(e=>{(byM[e.d.slice(0,7)]=byM[e.d.slice(0,7)]||[]).push(e)});
-    body='<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k.slice(0,4)}년 ${+k.slice(5)}월</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
+    body=(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+'<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k.slice(0,4)}년 ${+k.slice(5)}월</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
   }
   return `<div class="ph"><h1>지출</h1><p>돈 낼 때마다 <b>한 줄</b>. 계약금·잔금처럼 아직 안 낸 돈은 <b>낼 예정</b>으로 적어 두세요.</p><span class="unitnote">금액은 원 단위예요 · 150만, 1500000 둘 다 돼요</span></div>
   <div class="grid g3" style="margin-bottom:14px">
@@ -1953,6 +1992,7 @@ document.addEventListener("click",e=>{
     case"fillavg":{const n=fillAvg();render();moneyNote(n?`평균으로 예산 ${n}칸을 채웠어요 · 칸을 눌러 바로 고칠 수 있어요`:"채울 빈 칸이 없어요 · 직접 적은 칸은 그대로 둬요");break;}
     case"close":closeDlg();if(S.view==="sdm")render();break;
     case"ef":S.ef=v;render();break;
+    case"xfclear":S.xf={};S.ef="전체";render();break;
     case"st":S.st=v;document.querySelectorAll("#fSt button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));break;
     case"pay":{S.pay=v;a.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===a));const w=document.querySelector("#dlg #fNwrap")||document.getElementById("fNwrap");if(w){w.hidden=!isCard(v);if(!isCard(v)){const f=w.querySelector("select");if(f)f.value="0"}}break;}
     case"pkcat":S.pkCat=v;render();break;
@@ -2037,6 +2077,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const t=e.target;
+  if(t.dataset.xflt){const k=t.dataset.xflt,v=t.value.trim();if(k==="st")S.ef=v||"전체";else (S.xf=S.xf||{})[k]=v;render();return}
   if(t.id==="fD"&&t.closest("tr.newrow")){const v=t.value.trim();if(!v)return;const d=parseDate(v);   // 새 줄 날짜도 칸을 나가면 바로 2026-12-14 꼴로
     if(d){t.value=d;t.classList.remove("bad")}else{t.classList.add("bad");moneyNote("날짜를 읽지 못했어요. 예: 10.15, 2026-10-15")}return}
   if(t.dataset.bud!=null){const n=parseMoney(t.value,"man");MY[t.dataset.bud]=n==null?0:Math.round(n*10000);(P.autoB=P.autoB||{})[t.dataset.bud]=false;later();}
