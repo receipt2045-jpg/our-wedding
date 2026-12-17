@@ -354,6 +354,17 @@ table.mxl tr.tap:active td{background:#FFFDF2}
 table.mxl td .tag{font-size:11px;padding:2px 6px}
 table.mxl td.mm{max-width:160px;overflow:hidden;text-overflow:ellipsis}
 table.mxl tr.tot td{background:var(--accs);font-weight:700;border-top:2px solid var(--accl)}
+table.mxl.ed td{padding:2px}
+table.mxl.ed tr.mxg td,table.mxl.ed tr.tot td{padding:8px}
+table.mxl.ed .c1{width:auto;min-width:0;max-width:none;color:inherit;box-shadow:1px 0 0 #E6E6E3,-4px 0 0 #fff}
+.mce{font:inherit;font-size:16px;color:var(--ink);border:1px solid transparent;background:transparent;padding:8px 6px;border-radius:0;-webkit-appearance:none;appearance:none;min-width:0;box-sizing:border-box}
+.mce:focus{outline:2px solid var(--accd);outline-offset:-2px;background:#fff}
+select.mce{padding-right:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23B5B8BF'/%3E%3C/svg%3E") no-repeat right 6px center}
+select.mce:disabled{color:#C2C5CC;background:none}
+.mce.bad{outline:2px solid var(--red);background:#FFF0F0}
+.mce.m-s{width:118px;font-weight:700}.mce.m-a{width:112px;text-align:right;font-weight:700}.mce.m-d{width:142px}.mce.m-st{width:96px}.mce.m-p{width:112px}.mce.m-n{width:92px}.mce.m-v{width:104px}.mce.m-m{width:170px}
+tr.plan select.m-st{background-color:var(--acc2);font-weight:700}
+.mxmore{font:inherit;font-size:18px;line-height:1;border:0;background:none;color:var(--muted);padding:8px 12px;cursor:pointer}
 .xfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--accl);background:var(--acc2);padding:8px 12px;margin:0 0 8px;font-size:14px}
 .xfbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;padding:5px 10px;cursor:pointer}
 table.xl td{border:1px solid #EDEDEA}
@@ -1292,8 +1303,21 @@ function vExp(){
     const mxf=mxfBtn+mxfPanel;
     const mv=S.mview||"tbl";
     const tog=`<div style="display:flex;align-items:flex-start">${mxfBtn}<span class="mvtslot"></span></div>${mxfPanel}`;
-    const tbl=()=>{const rowsT=Object.keys(byM).map(k=>`<tr class="mxg"><td colspan="8"><span>${k==="all"?(X.a==="desc"?"큰 금액부터":"작은 금액부터"):`${k.slice(0,4)}년 ${+k.slice(5)}월`} · ${man(sum(byM[k],e=>e.a))}</span></td></tr>`+byM[k].map(e=>`<tr class="tap${e.st==="예정"?" plan":""}" data-act="editexp" data-i="${e.i}"><td class="c1">${+e.d.slice(5,7)}.${+e.d.slice(8)}</td><td class="c2">${esc(e.s)}</td><td class="num">${man(e.a)}</td><td>${e.st==="예정"?'<span class="tag y">낼 예정</span>':"냈어요"}</td><td>${esc(e.p)}</td><td>${insN(e)?insN(e)+"개월":"일시불"}</td><td>${e.v?esc(e.v):'<span class="mut">–</span>'}</td><td class="mm">${e.m?esc(e.m):'<span class="mut">–</span>'}</td></tr>`).join("")).join("");
-      return `<p class="mut" style="font-size:13px;margin:0 0 6px">옆으로 밀면 결제 수단·업체·메모도 보여요. 줄을 누르면 고칠 수 있어요.</p><div class="mtw"><table class="mxl"><thead><tr><th class="c1">날짜</th><th class="c2">항목</th><th class="num">금액</th><th>상태</th><th>결제 수단</th><th>할부</th><th>업체</th><th>메모</th></tr></thead><tbody>${rowsT||'<tr><td colspan="8" class="mut" style="text-align:center;padding:20px">적은 지출이 없어요</td></tr>'}${fl.length?`<tr class="tot"><td class="c1">합계</td><td class="c2">${fl.length}줄</td><td class="num">${man(sum(fl,e=>e.a))}</td><td colspan="5"></td></tr>`:""}</tbody></table></div>`};
+    const bigsAll=[...new Set(CATS.map(c=>c.big))];
+    const sOpt=v=>(cat(v)?"":`<option selected>${esc(v)}</option>`)+bigsAll.map(b=>`<optgroup label="${esc(b)}">${CATS.filter(c=>c.big===b).map(c=>`<option ${c.small===v?"selected":""}>${esc(c.small)}</option>`).join("")}</optgroup>`).join("");
+    const pOpt=v=>(PAY.includes(v)?"":`<option selected>${esc(v)}</option>`)+PAY.map(p=>`<option ${p===v?"selected":""}>${p}</option>`).join("");
+    const aVal=a=>a%100===0&&a>=10000?(a/10000).toLocaleString("ko-KR",{maximumFractionDigits:2})+"만":a.toLocaleString();
+    const tbl=()=>{const rowsT=Object.keys(byM).map(k=>`<tr class="mxg"><td colspan="9"><span>${k==="all"?(X.a==="desc"?"큰 금액부터":"작은 금액부터"):`${k.slice(0,4)}년 ${+k.slice(5)}월`} · ${man(sum(byM[k],e=>e.a))}</span></td></tr>`+byM[k].map(e=>{const i=e.i,k2=f=>`data-xi="${i}" data-xf="${f}" data-fk="m-${i}-${f}"`;
+        return `<tr class="${e.st==="예정"?"plan":""}"><td class="c1"><select class="mce m-s" ${k2("s")} aria-label="항목">${sOpt(e.s)}</select></td>
+        <td><input class="mce m-a" inputmode="numeric" value="${aVal(e.a)}" ${k2("a")} aria-label="금액"></td>
+        <td><input class="mce m-d" type="date" value="${e.d}" ${k2("d")} aria-label="날짜"></td>
+        <td><select class="mce m-st" ${k2("st")} aria-label="상태"><option value="완료" ${e.st==="완료"?"selected":""}>냈어요</option><option value="예정" ${e.st==="예정"?"selected":""}>낼 예정</option></select></td>
+        <td><select class="mce m-p" ${k2("p")} aria-label="결제 수단">${pOpt(e.p)}</select></td>
+        <td><select class="mce m-n" ${k2("n")} ${isCard(e.p)?"":"disabled"} aria-label="할부">${insOpts(e.n)}</select></td>
+        <td><input class="mce m-v" value="${esc(e.v||"")}" placeholder="업체" ${k2("v")} aria-label="업체"></td>
+        <td><input class="mce m-m" value="${esc(e.m||"")}" placeholder="메모" ${k2("m")} aria-label="메모"></td>
+        <td><button class="mxmore" data-act="editexp" data-i="${i}" aria-label="자세히 · 지우기">⋯</button></td></tr>`}).join("")).join("");
+      return `<p class="mut" style="font-size:13px;margin:0 0 6px">칸을 누르면 바로 고칠 수 있어요. 옆으로 밀면 날짜·결제 수단·업체·메모도 있어요. 지우기는 맨 끝 ⋯</p><div class="mtw"><table class="mxl ed"><thead><tr><th class="c1">항목</th><th class="num">금액</th><th>날짜</th><th>상태</th><th>결제 수단</th><th>할부</th><th>업체</th><th>메모</th><th></th></tr></thead><tbody>${rowsT||'<tr><td colspan="9" class="mut" style="text-align:center;padding:20px">적은 지출이 없어요</td></tr>'}${fl.length?`<tr class="tot"><td class="c1">합계 · ${fl.length}줄</td><td class="num">${man(sum(fl,e=>e.a))}</td><td colspan="7"></td></tr>`:""}</tbody></table></div>`};
     const mvt=`<div class="mvt"><button class="${mv==="tbl"?"on":""}" data-act="mview" data-v="tbl">표</button><button class="${mv==="card"?"on":""}" data-act="mview" data-v="card">카드</button></div>`;
     if(mv==="tbl"){body=tog.replace('<span class="mvtslot"></span>',mvt)+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+tbl()+fab();}
     else body=tog.replace('<span class="mvtslot"></span>',mvt)+(xOn?`<div class="xfbar"><span>필터 걸림 · <b>${fl.length}줄</b> · 합계 <b>${man(sum(fl,e=>e.a))}</b></span><button data-act="xfclear">필터 지우기</button></div>`:"")+'<p class="mut" style="font-size:13px;margin:0 0 4px">줄을 누르면 고칠 수 있어요.</p>'+Object.keys(byM).map(k=>`<div class="mgh"><span>${k==="all"?(X.a==="desc"?"큰 금액부터":"작은 금액부터"):`${k.slice(0,4)}년 ${+k.slice(5)}월`}</span><span>${man(sum(byM[k],e=>e.a))}</span></div><div class="card" style="padding:4px 16px">${byM[k].map(e=>`<div class="mrow tap" data-act="editexp" data-i="${e.i}"><div class="a"><span class="n">${e.s}</span><b>${man(e.a)}</b></div><div class="s"><span>${X.a?monLabel(e.d.slice(0,7))+" ":""}${+e.d.slice(8)}일 · ${e.v||"업체 미정"} · ${e.p}${insN(e)?" · 할부 "+insN(e)+"개월":""}${e.m?" · "+e.m:""}</span>${e.st==="예정"?'<span class="tag y">낼 예정</span>':""}</div></div>`).join("")}</div>`).join("")+fab();
@@ -2124,6 +2148,7 @@ document.addEventListener("change",e=>{
     else if(f==="d"){const d=parseDate(t.value);if(!d){moneyNote("날짜를 읽지 못했어요. 예: 10.15, 2026-10-15");t.value=e.d;return}e.d=d;t.value=d}
     else if(f==="a"){const n=parseMoney(t.value,"won");if(!n){moneyNote("금액을 읽지 못했어요. 예: 150만, 1500000");t.value=e.a.toLocaleString();return}e.a=n}
     else if(f==="r")e.r=t.checked; else if(f==="n")e.n=+t.value||0; else e[f]=t.value;
+    if(f==="p"&&!isCard(e.p))e.n=0;
     later();}
   else if(t.dataset.gf!=null){const g=GUESTS[+t.dataset.gi],f=t.dataset.gf;
     if(f==="plus"||f==="day")g[f]=parseInt(t.value)||0; else if(f==="gift")g.gift=parseMoney(t.value,"won")||0; else g[f]=t.value;
